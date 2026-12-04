@@ -16,7 +16,8 @@ export const CATS: Cat[] = [
   { k: 'querying', name: 'Querying', color: '#D97BA4' },
 ];
 
-export type DayEntry = Partial<Record<CatKey, number>> & { note?: string };
+/** `words` is a tally kept beside the minutes: it never counts toward the day's total or its grade. */
+export type DayEntry = Partial<Record<CatKey, number>> & { note?: string; words?: number };
 export type DayMap = Record<string, DayEntry>;
 
 export interface Thresholds {

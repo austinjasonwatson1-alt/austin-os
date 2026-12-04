@@ -1,10 +1,11 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { addDays, mondayOf, todayISO } from '../../core/dates';
 import { embers } from '../../shell/fx';
 import { rise } from '../../shell/lamp';
 import { AREA_STORES } from './store';
 import { COUNTED_LABEL, jobClock, MOVES, PREP, upcomingInterviews, weekMoves, weekScore, WEEK_TARGETS, type Counted } from './jobLogic';
 import type { AreaItem } from './types';
+import { AppsPipeline } from './AppsPipeline';
 
 /** Job Search HQ, the Office's hero side: how many days are left to the March 1 goal. */
 export function JobCountdown() {
@@ -19,25 +20,66 @@ export function JobCountdown() {
   );
 }
 
-/** The doors into the Application Ledger and the Recruiter Desk, and the day's four moves. */
-export function JobHQ() {
+const TABS = [['today', 'Today'], ['pipeline', 'Pipeline'], ['interviews', 'Interviews'], ['notes', 'Notes']] as const;
+type Tab = (typeof TABS)[number][0];
+const TAB_KEY = 'austin.officeTab';
+
+/**
+ * Job Search HQ: the doors to the Application Ledger and Recruiter Desk, then one tab at a time:
+ * Today (the four moves and the week's scoreboard), Pipeline, Interviews and Notes. The last tab opened is remembered on this device.
+ */
+export function JobHQ({ notes }: { notes: ReactNode }) {
   const a = AREA_STORES.office();
   const today = todayISO();
-  const day = a.days[today] ?? {};
+  const [tab, setTab] = useState<Tab>(() => { try { const v = localStorage.getItem(TAB_KEY); return TABS.some((t) => t[0] === v) ? (v as Tab) : 'today'; } catch { return 'today'; } });
+  const pick = (t: Tab) => { setTab(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* a per-device nicety */ } };
   const doors = a.items.filter((i) => i.list === 'doors');
   const ledger = doors.find((d) => d.kind === 'ledger');
   const desk = doors.find((d) => d.kind === 'desk');
+  const ahead = upcomingInterviews(a.items, today);
+  const counts: Partial<Record<Tab, number>> = {
+    pipeline: a.items.filter((i) => i.list === 'apps').length,
+    interviews: ahead.length,
+    notes: a.items.filter((i) => i.list === 'wins' || i.list === 'notes').length,
+  };
+  const linked = Boolean(ledger?.link && desk?.link);
+
+  return (
+    <div className="jq-wrap rise" style={rise(1)}>
+      <div className={linked ? 'jq-doors slim' : 'jq-doors'}>
+        <Door kind="ledger" label="Application Ledger" sub="Every application, follow-up and referral" glyph="▤" door={ledger} slim={linked} />
+        <Door kind="desk" label="Recruiter Desk" sub="Today's shortlist, follow-ups and interview prep, from your recruiter at 6:47 each weekday" glyph="✉" door={desk} slim={linked} />
+      </div>
+      <div className="jq-tabs" role="tablist" aria-label="Job search">
+        {TABS.map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'jq-tab on' : 'jq-tab'} onClick={() => pick(k)}>
+            {label}{counts[k] ? <b className="mono">{counts[k]}</b> : null}
+          </button>
+        ))}
+      </div>
+      {tab === 'today' && <TodayTab today={today} next={ahead[0] ? { text: ahead[0].text, in: ahead[0].in, prepped: ahead[0].prepped } : null} go={() => pick('interviews')} />}
+      {tab === 'pipeline' && <AppsPipeline />}
+      {tab === 'interviews' && <section className="panel jq"><Interviews items={a.items} today={today} /></section>}
+      {tab === 'notes' && notes}
+    </div>
+  );
+}
+
+/** The four moves for today, the week at a glance, and the scoreboard against the weekly targets. */
+function TodayTab({ today, next, go }: { today: string; next: { text: string; in: number; prepped: number } | null; go: () => void }) {
+  const a = AREA_STORES.office();
+  const day = a.days[today] ?? {};
   const week = weekMoves(a.days, mondayOf(today), today);
   const toggle = (k: string, el: HTMLElement) => { const on = !day[k]; if (on) embers(el, 10); a.setMinutes(today, k, on ? 1 : 0); };
   const bump = (k: string, by: number) => a.setMinutes(today, k, Math.max(0, (day[k] ?? 0) + by));
   const score = weekScore(a.days, mondayOf(today), today);
-
   return (
-    <section className="panel jq rise" style={rise(1)}>
-      <div className="jq-doors">
-        <Door kind="ledger" label="Application Ledger" sub="Every application, follow-up and referral" glyph="▤" door={ledger} />
-        <Door kind="desk" label="Recruiter Desk" sub="Today's shortlist, follow-ups and interview prep, from your recruiter at 6:47 each weekday" glyph="✉" door={desk} />
-      </div>
+    <section className="panel jq-today">
+      {next && next.in <= 7 && (
+        <button className="jq-next" onClick={go}>
+          <b>{next.in === 0 ? 'Today' : next.in === 1 ? 'Tomorrow' : `In ${next.in} days`}</b><span>{next.text}</span><span className="mono">{next.prepped} of {PREP.length} prepped →</span>
+        </button>
+      )}
       <div className="jq-moves">
         <div className="panel-h"><p className="panel-t">Today's four moves</p><span className="mono faint">{MOVES.filter((m) => day[m.k]).length} of 4</span></div>
         <ul>
@@ -57,6 +99,8 @@ export function JobHQ() {
             </li>
           ))}
         </ul>
+      </div>
+      <div className="jq-weekcol">
         <div className="jq-week">
           {week.days.map((d) => (
             <span key={d.date} className={`jq-d${d.date === today ? ' today' : ''}${d.date > today ? ' future' : ''}`} title={`${d.date}: ${d.n} of 4`}>
@@ -75,7 +119,6 @@ export function JobHQ() {
           ))}
         </div>
       </div>
-      <Interviews items={a.items} today={today} />
     </section>
   );
 }
@@ -128,7 +171,7 @@ function Interviews({ items, today }: { items: AreaItem[]; today: string }) {
   );
 }
 
-function Door({ kind, label, sub, glyph, door }: { kind: 'ledger' | 'desk'; label: string; sub: string; glyph: string; door?: { id: string; link?: string } }) {
+function Door({ kind, label, sub, glyph, door, slim }: { kind: 'ledger' | 'desk'; label: string; sub: string; glyph: string; door?: { id: string; link?: string }; slim?: boolean }) {
   const a = AREA_STORES.office();
   const [edit, setEdit] = useState(false);
   const [v, setV] = useState(door?.link ?? '');
@@ -148,7 +191,7 @@ function Door({ kind, label, sub, glyph, door }: { kind: 'ledger' | 'desk'; labe
     );
   }
   return (
-    <div className="jq-door">
+    <div className={slim ? 'jq-door slim' : 'jq-door'}>
       <a className="jq-open" href={door.link} target="_blank" rel="noopener noreferrer">
         <span className="jq-glyph" aria-hidden>{glyph}</span>
         <span className="jq-dt"><b>{label}</b><span className="dim">{sub}</span></span>

@@ -50,8 +50,8 @@ CSV files open in Excel, Numbers or Google Sheets. Markdown (.md) files are plai
   if (has('ledger.v3')) {
     const days = obj(obj(dump['ledger.v3']).days);
     const cats = ['writing', 'editing', 'reading', 'research', 'learning', 'querying'];
-    f['writing/ledger.csv'] = csv(['date', 'writing', 'editing', 'reading', 'research', 'craft', 'querying', 'total', 'note'],
-      Object.keys(days).sort().map((d) => { const e = obj(days[d]); return [d, ...cats.map((c) => e[c] ?? ''), cats.reduce((n, c) => n + (Number(e[c]) || 0), 0), e.note ?? '']; }));
+    f['writing/ledger.csv'] = csv(['date', 'writing', 'editing', 'reading', 'research', 'craft', 'querying', 'total', 'note', 'words'],
+      Object.keys(days).sort().map((d) => { const e = obj(days[d]); return [d, ...cats.map((c) => e[c] ?? ''), cats.reduce((n, c) => n + (Number(e[c]) || 0), 0), e.note ?? '', e.words ?? '']; }));
   }
   if (has('manuscripts.v1')) {
     const drafts = obj(obj(dump['drafts.v1']).drafts);

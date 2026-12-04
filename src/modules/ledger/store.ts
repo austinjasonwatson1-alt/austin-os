@@ -13,6 +13,8 @@ interface LedgerState extends LedgerData {
   load: (force?: boolean) => Promise<void>;
   setMinutes: (date: string, cat: CatKey, minutes: number) => void;
   setNote: (date: string, note: string) => void;
+  /** Words written that day (a tally beside the minutes; 0 clears it). */
+  setWords: (date: string, words: number) => void;
   addDeadline: (d: Deadline) => void;
   removeDeadline: (index: number) => void;
   /** Merge days in, after taking a restore point named `why` ("Before import of x.csv"). */
@@ -58,6 +60,14 @@ export const useLedger = create<LedgerState>((set, get) => {
       const entry = { ...get().days[date] };
       if (note.trim()) entry.note = note;
       else delete entry.note;
+      set({ days: { ...get().days, [date]: entry } });
+      persist();
+    },
+
+    setWords(date, words) {
+      const entry = { ...get().days[date] };
+      const v = Math.max(0, Math.round(words));
+      if (v > 0) entry.words = v; else delete entry.words;
       set({ days: { ...get().days, [date]: entry } });
       persist();
     },

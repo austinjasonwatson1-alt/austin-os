@@ -11,6 +11,9 @@
 @media (max-width: 860px) {
   .area-hero .area-art { width: min(100%, 380px); justify-self: center; border-radius: 16px; }
 }
+@media (max-width: 600px) {
+  .area-hero .area-art { width: min(100%, 250px); }
+}
 
 .area-art {
   --sky-a: #05070f; --sky-b: #0a0f22; --sky-c: #131a34;

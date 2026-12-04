@@ -137,3 +137,7 @@
   .lstat-l { font-size: 8.5px; letter-spacing: .1em; }
   .desk-total .big { font-size: 52px; }
 }
+
+/* Words written: a dashed tally row under the categories; it never counts toward the day. */
+.drow.words { margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+.drow.words .drow-n small { display: block; font-size: 9px; letter-spacing: .08em; color: var(--bone-faint); text-transform: none; }

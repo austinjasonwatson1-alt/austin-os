@@ -119,9 +119,11 @@ export function mergeDays(current: DayMap, incoming: DayMap): { merged: DayMap; 
       preview.add++;
     } else if (dayTotal(entry) > dayTotal(cur)) {
       // Bigger minutes win, but never drop a note the incoming day doesn't have.
-      merged[k] = !entry.note && cur.note ? { ...entry, note: cur.note } : entry;
+      merged[k] = { ...entry, ...(!entry.note && cur.note ? { note: cur.note } : {}), ...(!entry.words && cur.words ? { words: cur.words } : {}) };
       preview.update++;
     } else {
+      // The day here stays, but words the incoming day has and this one lacks are brought in.
+      if (entry.words && !cur.words) merged[k] = { ...cur, words: entry.words };
       preview.keep++;
     }
   }
@@ -186,6 +188,7 @@ export function parseLedgerCsv(text: string): CsvImport | null {
   if (dateCol < 0 || cats.length === 0) return null;
   const totalCol = col('Counted total') >= 0 ? col('Counted total') : col('Total');
   const noteCol = col('Note');
+  const wordsCol = col('Words') >= 0 ? col('Words') : col('Words written');
 
   const days: DayMap = {};
   const badTotals: string[] = [];
@@ -200,9 +203,11 @@ export function parseLedgerCsv(text: string): CsvImport | null {
     }
     const note = noteCol >= 0 ? (r[noteCol] ?? '').trim() : '';
     if (note) entry.note = note;
+    const words = wordsCol >= 0 ? Math.round(Number(String(r[wordsCol] ?? '').replace(/,/g, '')) || 0) : 0;
+    if (words > 0) entry.words = words;
     const sum = dayTotal(entry);
     if (totalCol >= 0 && r[totalCol]?.trim() && Number(r[totalCol]) !== sum) badTotals.push(date);
-    if (sum === 0 && !note) continue;
+    if (sum === 0 && !note && !words) continue;
     days[date] = entry;
     minutes += sum;
   }
@@ -384,4 +389,17 @@ export function loggedMonths(days: DayMap, today: string): string[] {
   const set = new Set(Object.keys(days).filter((d) => hasEntry(days[d]) || days[d]?.note).map((d) => d.slice(0, 7)));
   set.add(today.slice(0, 7));
   return [...set].sort().reverse();
+}
+
+/** Words written in `year`, and the best single day. */
+export function yearWords(days: DayMap, year: number): { total: number; best: { date: string; words: number } | null; daysWritten: number } {
+  let total = 0, daysWritten = 0;
+  let best: { date: string; words: number } | null = null;
+  for (const [d, e] of Object.entries(days)) {
+    const w = Number(e.words) || 0;
+    if (!d.startsWith(`${year}-`) || w <= 0) continue;
+    total += w; daysWritten++;
+    if (!best || w > best.words) best = { date: d, words: w };
+  }
+  return { total, best, daysWritten };
 }

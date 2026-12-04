@@ -4,7 +4,7 @@ import { CountUp, embers } from '../../shell/fx';
 import { go } from '../../shell/router';
 import { useTimer } from '../timer/store';
 import { elapsedMs, fmtClock } from '../timer/logic';
-import { fmtMins, GRADE_LABEL, loggedMonths, monthLog, monthTotals, rolling7, weekPace, yearByCat, yearWeeks } from './logic';
+import { fmtMins, GRADE_LABEL, loggedMonths, monthLog, monthTotals, rolling7, weekPace, yearByCat, yearWeeks, yearWords } from './logic';
 import { useLedger } from './store';
 import { CATS, type GradeKey } from './types';
 import '../../styles/ledgerwhole.css';
@@ -142,6 +142,7 @@ export function WhereWhole({ year }: { year: number }) {
   const rows = useMemo(() => yearByCat(days, year), [days, year]);
   const total = rows.reduce((s, r) => s + r.mins, 0);
   const max = Math.max(1, ...rows.map((r) => r.mins));
+  const w = useMemo(() => yearWords(days, year), [days, year]);
   return (
     <section className="panel lw-where">
       <div className="panel-h"><h2 className="panel-t">Where the year went</h2><span className="mono faint">{fmtMins(total)} in {year}</span></div>
@@ -157,6 +158,9 @@ export function WhereWhole({ year }: { year: number }) {
           );
         })}
       </div>
+      {w.total > 0 && (
+        <p className="mono lw-words"><b>{w.total.toLocaleString('en-US')}</b> words in {year} · {w.daysWritten} days{w.best ? ` · best day ${w.best.words.toLocaleString('en-US')} (${parseISO(w.best.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })})` : ''}</p>
+      )}
     </section>
   );
 }
@@ -179,7 +183,7 @@ export function LogWhole({ onPick, selected }: { onPick: (d: string) => void; se
       </div>
       <div className="lw-tablewrap">
         <table className="lw-table">
-          <thead><tr><th>Day</th>{CATS.map((c) => <th key={c.k}>{c.name}</th>)}<th>Total</th><th className="lw-notecol">Note</th></tr></thead>
+          <thead><tr><th>Day</th>{CATS.map((c) => <th key={c.k}>{c.name}</th>)}<th>Total</th><th>Words</th><th className="lw-notecol">Note</th></tr></thead>
           <tbody>
             {rows.map((r) => {
               const g = r.total >= thresholds.elite ? 'elite' : r.total >= thresholds.good ? 'good' : r.total >= thresholds.warn ? 'warn' : r.total > 0 ? 'bad' : 'zero';
@@ -188,12 +192,13 @@ export function LogWhole({ onPick, selected }: { onPick: (d: string) => void; se
                   <td>{parseISO(r.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</td>
                   {CATS.map((c) => <td key={c.k} className={r.e[c.k] ? '' : 'z'}>{r.e[c.k] || '·'}</td>)}
                   <td className="tot" style={{ color: GRADE_VAR[g as GradeKey] } as CSSProperties}>{r.total || 0}</td>
+                  <td className={r.e.words ? '' : 'z'}>{r.e.words ? r.e.words.toLocaleString('en-US') : '·'}</td>
                   <td className="lw-notecol">{r.e.note ?? ''}</td>
                 </tr>
               );
             })}
           </tbody>
-          <tfoot><tr><td>Month</td>{CATS.map((c) => <td key={c.k}>{rows.reduce((s, r) => s + (Number(r.e[c.k]) || 0), 0) || '·'}</td>)}<td className="tot">{sum}</td><td className="lw-notecol">{fmtMins(sum)}</td></tr></tfoot>
+          <tfoot><tr><td>Month</td>{CATS.map((c) => <td key={c.k}>{rows.reduce((s, r) => s + (Number(r.e[c.k]) || 0), 0) || '·'}</td>)}<td className="tot">{sum}</td><td>{rows.reduce((s, r) => s + (Number(r.e.words) || 0), 0).toLocaleString('en-US') || '·'}</td><td className="lw-notecol">{fmtMins(sum)}</td></tr></tfoot>
         </table>
       </div>
     </section>

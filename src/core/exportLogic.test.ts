@@ -15,7 +15,7 @@ describe('plain-file export', () => {
 
   it('lays everything out as files people can open', () => {
     const dump = {
-      'ledger.v3': { days: { '2026-11-02': { writing: 60, editing: 15, note: 'Good, day' }, '2026-11-01': { reading: 30 } } },
+      'ledger.v3': { days: { '2026-11-02': { writing: 60, editing: 15, note: 'Good, day', words: 1240 }, '2026-11-01': { reading: 30 } } },
       'manuscripts.v1': { manuscripts: [{ id: 'm', title: 'The Life I Deserve', chapters: [{ id: 'c', title: 'The night of the party', status: 'draft', words: 3 }] }] },
       'drafts.v1': { drafts: { 'm/c': { text: 'The scream came first.' } } },
       'ideas.v1': { ideas: [{ kind: 'short', title: 'The Lighthouse Wife', spark: 'she keeps the light', stage: 'spark', tags: ['grief'] }] },
@@ -31,7 +31,7 @@ describe('plain-file export', () => {
     };
     const f = exportFiles(dump, '{"app":"austin-os"}', '2026-11-22');
     expect(f['backup/austin-os-backup.json']).toBe('{"app":"austin-os"}');
-    expect(f['writing/ledger.csv']).toBe('date,writing,editing,reading,research,craft,querying,total,note\n2026-11-01,,,30,,,,30,\n2026-11-02,60,15,,,,,75,"Good, day"\n');
+    expect(f['writing/ledger.csv']).toBe('date,writing,editing,reading,research,craft,querying,total,note,words\n2026-11-01,,,30,,,,30,,\n2026-11-02,60,15,,,,,75,"Good, day",1240\n');
     expect(f['writing/manuscripts/The-Life-I-Deserve/01-The-night-of-the-party.md']).toBe('# 1. The night of the party\n\nThe scream came first.\n');
     expect(f['writing/idea-vault.md']).toMatch(/### The Lighthouse Wife\n\nshe keeps the light/);
     expect(f['reading/reading-notes.md']).toMatch(/- diary twist/);

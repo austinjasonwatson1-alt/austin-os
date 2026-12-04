@@ -93,8 +93,9 @@ function Stat({ label, value, unit }: { label: string; value: number; unit: stri
 /* ---------------- today ---------------- */
 
 function TodayPanel({ date, setDate }: { date: string; setDate: (d: string) => void }) {
-  const { days, thresholds, setMinutes, setNote } = useLedger();
+  const { days, thresholds, setMinutes, setNote, setWords } = useLedger();
   const entry = days[date];
+  const words = Number(entry?.words) || 0;
   const total = dayTotal(entry);
   const g = gradeOf(total, thresholds);
   const isToday = date === todayISO();
@@ -151,6 +152,19 @@ function TodayPanel({ date, setDate }: { date: string; setDate: (d: string) => v
             </div>
           );
         })}
+      </div>
+
+      <div className={words ? 'drow words on' : 'drow words'} style={{ '--c': 'var(--bone-dim)' } as CSSProperties}>
+        <span className="drow-dot" />
+        <span className="drow-n">Words written<small className="mono">not in the total</small></span>
+        <div className="drow-step">
+          <button aria-label="Words minus 50" onClick={() => setWords(date, Math.max(0, words - 50))} disabled={!words}>−</button>
+          <input type="number" min={0} inputMode="numeric" value={words || ''} placeholder="0" aria-label="Words written" onChange={(e) => setWords(date, Number(e.target.value))} />
+          <button aria-label="Words plus 50" onClick={() => setWords(date, words + 50)}>+</button>
+        </div>
+        <div className="drow-quick">
+          {[250, 500].map((n) => <button key={n} onClick={() => setWords(date, words + n)}>+{n}</button>)}
+        </div>
       </div>
 
       <label className="desk-note">

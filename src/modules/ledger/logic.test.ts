@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareDays, describeLedger, currentStreak, dayTotal, gradeOf, loggedMonths, mergeDays, monthLog, monthStats, monthTotals, parseCsvRows, parseLedgerCsv, rolling7, weekPace, weekTotal, yearByCat, yearWeeks } from './logic';
+import { compareDays, describeLedger, currentStreak, dayTotal, gradeOf, loggedMonths, mergeDays, monthLog, monthStats, monthTotals, parseCsvRows, parseLedgerCsv, rolling7, weekPace, weekTotal, yearByCat, yearWeeks, yearWords } from './logic';
 import { DEFAULT_DATA } from './types';
 
 const T = DEFAULT_DATA.thresholds;
@@ -249,5 +249,21 @@ describe('the whole ledger', () => {
     expect(log[0]).toEqual({ date: '2026-11-23', e: { reading: 45 }, total: 45 });
     expect(log.find((d) => d.date === '2026-11-17')!.total).toBe(90);
     expect(loggedMonths(days, '2026-12-02')).toEqual(['2026-12', '2026-11', '2026-10']);
+  });
+});
+
+describe('words written', () => {
+  it('never counts toward the day, and survives merging and CSV', () => {
+    expect(dayTotal({ writing: 30, words: 900 })).toBe(30);
+    const { merged } = mergeDays({ '2026-11-01': { writing: 90 } }, { '2026-11-01': { writing: 20, words: 800 }, '2026-11-02': { words: 500 } });
+    expect(merged['2026-11-01']).toEqual({ writing: 90, words: 800 });
+    expect(merged['2026-11-02']).toEqual({ words: 500 });
+    expect(mergeDays({ '2026-11-05': { writing: 10, words: 300 } }, { '2026-11-05': { writing: 50 } }).merged).toEqual({ '2026-11-05': { writing: 50, words: 300 } });
+    const csv = parseLedgerCsv('Date,Writing,Words\n2026-11-03,40,1,250\n'.replace('1,250', '"1,250"'))!;
+    expect(csv.days['2026-11-03']).toEqual({ writing: 40, words: 1250 });
+    expect(parseLedgerCsv('Date,Writing,Words\n2026-11-04,0,300\n')!.days['2026-11-04']).toEqual({ words: 300 });
+  });
+  it('tallies the year and finds the best day', () => {
+    expect(yearWords({ '2026-11-01': { words: 500 }, '2026-11-02': { words: 1200, writing: 30 }, '2025-12-31': { words: 99 }, '2026-11-03': { writing: 10 } }, 2026)).toEqual({ total: 1700, best: { date: '2026-11-02', words: 1200 }, daysWritten: 2 });
   });
 });
