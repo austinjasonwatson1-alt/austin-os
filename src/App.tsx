@@ -15,14 +15,13 @@ import { usePub } from './modules/pub/store';
 import { AREA_STORES } from './modules/areas/store';
 import { areaByPath, byPath } from './modules/registry';
 import { AreaSoon } from './shell/AreaSoon';
-import CabinHome from './shell/CabinHome';
-import Home from './shell/Home';
 import { useRoute } from './shell/router';
 import { Sidebar } from './shell/Sidebar';
 import { Sky } from './shell/Sky';
 import { Celebrations } from './shell/Celebrations';
 import { CommandPalette } from './shell/CommandPalette';
 import { Notifier } from './shell/Notifier';
+import Home from './shell/Home';
 import { Soundscape } from './shell/Soundscape';
 import { DeepLinkPage } from './shell/DeepLinkPage';
 import { parseDeepLink } from './shell/deepLink';
@@ -33,6 +32,9 @@ import { Soon } from './shell/Soon';
 import { RoomGuard } from './shell/RoomGuard';
 import { RoomTabs } from './shell/RoomTabs';
 
+// The Cabin's dashboard is big and not the front door, so it loads as its own chunk. Home stays in
+// the main script: it's what the app opens on, and splitting it costs Home more than it saves.
+const CabinHome = lazy(() => import('./shell/CabinHome'));
 const ReviewPage = lazy(() => import('./modules/review/ReviewPage'));
 const YearPage = lazy(() => import('./modules/review/YearPage'));
 const WritePage = lazy(() => import('./modules/drafts/WritePage'));
