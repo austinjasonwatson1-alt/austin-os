@@ -3,12 +3,12 @@ import { rise } from '../../shell/lamp';
 import { go } from '../../shell/router';
 import { useDrafts } from '../drafts/store';
 import { useManuscripts } from '../manuscripts/store';
-import type { Ask } from './logic';
+import { historyFrom, type Ask } from './logic';
 import { useKeeper } from './store';
 import '../../styles/cabin.css';
 import '../../styles/keeper.css';
 
-interface Turn { who: 'you' | 'keeper'; text: string }
+interface Turn { who: 'you' | 'keeper'; text: string; sent?: string; failed?: boolean }
 
 const PRESETS: { kind: Ask; label: string; you: string }[] = [
   { kind: 'letter', label: 'This week’s letter', you: 'Write me this week’s letter.' },
@@ -32,13 +32,14 @@ export default function KeeperPage() {
   const [letter, setLetter] = useState('');
 
   const run = async (kind: Ask, you: string, extra: Parameters<typeof k.ask>[1] = {}) => {
-    setTurns((t) => [...t, { who: 'you', text: you }]);
+    const history = historyFrom(turns);
+    setTurns((t) => [...t, { who: 'you', text: you, sent: extra.question ?? you }]);
     setBusy(true);
     try {
-      const text = await k.ask(kind, extra);
+      const text = await k.ask(kind, extra, history);
       setTurns((t) => [...t, { who: 'keeper', text }]);
     } catch (e) {
-      setTurns((t) => [...t, { who: 'keeper', text: e instanceof Error ? e.message : String(e) }]);
+      setTurns((t) => [...t, { who: 'keeper', text: e instanceof Error ? e.message : String(e), failed: true }]);
     } finally {
       setBusy(false);
     }

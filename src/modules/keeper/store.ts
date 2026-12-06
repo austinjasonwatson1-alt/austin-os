@@ -15,7 +15,13 @@ import { usePub } from '../pub/store';
 import { useReview } from '../review/store';
 import { useShelf } from '../shelf/store';
 import { useRefs } from '../refs/store';
-import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, keeperError, KEEPER_SYSTEM, type Allow, type Ask, type KeeperData } from './logic';
+import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, keeperError, KEEPER_SYSTEM, type Allow, type Ask, type KeeperData, type KeeperMore } from './logic';
+import { useSchedule } from '../schedule/store';
+import { blocksFor, clock12, isWorkday, labelOf, liveTasks, planOf } from '../schedule/logic';
+import { MOVES, upcomingInterviews, weekScore, jobClock, JOB_GOAL, PREP } from '../areas/jobLogic';
+import { APPS_LIST, pipeline } from '../areas/apps';
+import { mondayOf } from '../../core/dates';
+import { queryReadiness } from '../pub/logic';
 import { AREA_STORES } from '../areas/store';
 import { areaMinutes } from '../areas/logic';
 import { useFeeds } from '../feeds/store';
@@ -41,7 +47,7 @@ interface KeeperState {
   forget: () => Promise<void>;
   setAllow: (a: Allow) => Promise<void>;
   /** Ask the Keeper something. Resolves to its reply text. */
-  ask: (kind: Ask, extra?: { chapterTitle?: string; chapterText?: string; query?: string; question?: string }) => Promise<string>;
+  ask: (kind: Ask, extra?: { chapterTitle?: string; chapterText?: string; query?: string; question?: string }, history?: { role: 'user' | 'assistant'; content: string }[]) => Promise<string>;
   /** Today's morning note, written once a day. */
   morning: () => Promise<void>;
 }
@@ -81,7 +87,7 @@ export const useKeeper = create<KeeperState>((set, get) => ({
     if (apiKey) await kvSet(KEY, { apiKey, allow } satisfies Saved);
   },
 
-  async ask(kind, extra = {}) {
+  async ask(kind, extra = {}, history = []) {
     if (!apiKey) throw new Error('The Keeper is off. Add an Anthropic API key in Settings.');
     await Promise.all([useLedger.getState().load(), useManuscripts.getState().load(), useReview.getState().load(), useShelf.getState().load(), usePub.getState().load(), useChapel.getState().load(), useRefs.getState().load()]);
     const l = useLedger.getState();
@@ -90,13 +96,18 @@ export const useKeeper = create<KeeperState>((set, get) => ({
       today: todayISO(), days: l.days, manuscripts: useManuscripts.getState().manuscripts, reviews: useReview.getState().reviews,
       books: useShelf.getState().books, pub: usePub.getState(), chapel: useChapel.getState(), scenes: useRefs.getState().scenes,
       ...(await lifeContext(allow)),
+      more: await moreContext(allow),
     }, allow);
     // The SDK is only loaded when the Keeper is actually used.
     const { default: Anthropic } = await import('@anthropic-ai/sdk');
     const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
-    const system: SDK.TextBlockParam[] = [{ type: 'text', text: KEEPER_SYSTEM, cache_control: { type: 'ephemeral' } }];
-    const messages: SDK.MessageParam[] = [{ role: 'user', content: `Here is what's in the homestead right now:\n\n${brief}\n\n${askPrompt(kind, { ...extra, chapterText: get().allow.chapterText ? extra.chapterText : undefined })}` }];
-    const effort = kind === 'morning' ? 'low' : 'medium';
+    // The persona is cached; the briefing is fresh each time, so a follow-up sees today's numbers.
+    const system: SDK.TextBlockParam[] = [
+      { type: 'text', text: KEEPER_SYSTEM, cache_control: { type: 'ephemeral' } },
+      { type: 'text', text: `Here is what's in the homestead right now:\n\n${brief}` },
+    ];
+    const messages: SDK.MessageParam[] = [...history, { role: 'user', content: askPrompt(kind, { ...extra, chapterText: get().allow.chapterText ? extra.chapterText : undefined }) }];
+    const effort = kind === 'morning' ? 'medium' : 'high';
     const textOf = (content: { type: string; text?: string }[]) => content.flatMap((b) => (b.type === 'text' && b.text ? [b.text] : [])).join('\n').trim();
     try {
       let res: { stop_reason: string | null; content: { type: string; text?: string }[] };
@@ -165,4 +176,44 @@ async function lifeContext(allow: Allow): Promise<Partial<KeeperData>> {
     out.money = months.map((ym) => moneyBrief(txns, ym));
   }
   return out;
+}
+
+/** The deeper picture: job search, the day's blocks, projects, query readiness and words. Gated by what's allowed. */
+async function moreContext(allow: Allow): Promise<KeeperMore> {
+  const more: KeeperMore = {};
+  const today = todayISO();
+  if (allow.ledger) {
+    const days = useLedger.getState().days;
+    const w: Record<string, number> = {};
+    for (const [d, e] of Object.entries(days)) if (e.words) w[d] = e.words;
+    more.words = w;
+  }
+  if (allow.publishing) {
+    const ms = useManuscripts.getState().manuscripts[0];
+    const r = queryReadiness(usePub.getState(), ms);
+    more.ready = { pct: Math.round(r.score * 100), next: r.steps.filter((x) => x.got < 1).sort((a, b) => b.got - a.got)[0]?.label };
+  }
+  if (!allow.life) return more;
+  const a = AREA_STORES;
+  await Promise.all([a.office.getState().load(), a.observatory.getState().load(), useSchedule.getState().load()]);
+  const office = a.office.getState();
+  const mon = mondayOf(today);
+  const pl = pipeline(office.items, today);
+  const todays = office.days[today] ?? {};
+  more.job = {
+    daysLeft: jobClock(today).left, goal: JOB_GOAL,
+    movesToday: MOVES.map((m) => `${m.label}: ${todays[m.k] ? 'done' : 'not yet'}`),
+    week: weekScore(office.days, mon, today).map((x) => ({ k: x.k, n: x.n, target: x.target, pace: x.pace })),
+    pipeline: pl.counts, sent7: pl.last7, sent30: pl.last30, responseRate: pl.responseRate,
+    interviews: upcomingInterviews(office.items, today).filter((i) => i.in <= 14).map((i) => ({ text: i.text, in: i.in, prepped: i.prepped, of: PREP.length })),
+  };
+  void APPS_LIST;
+  const sch = useSchedule.getState();
+  const plan = planOf(sch, today);
+  more.schedule = {
+    blocks: isWorkday(sch.settings, today) ? blocksFor(sch.settings).map((b) => ({ time: clock12(b.from), label: labelOf(sch, today, b.i).text, done: plan.done.includes(b.i) })) : [],
+    tasks: liveTasks(sch.weeks[mon]).map((t) => ({ text: t.text, day: t.day ? ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'][t.day] : undefined, done: Boolean(t.done) })),
+  };
+  more.projects = a.observatory.getState().items.filter((i) => i.list === 'projects').map((i) => ({ name: i.text, kind: i.kind ?? 'project', stage: i.stage ?? 'idea' }));
+  return more;
 }
