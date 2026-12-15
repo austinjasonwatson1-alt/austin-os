@@ -15,7 +15,10 @@ import { usePub } from '../pub/store';
 import { useReview } from '../review/store';
 import { useShelf } from '../shelf/store';
 import { useRefs } from '../refs/store';
-import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, keeperError, KEEPER_SYSTEM, type Allow, type Ask, type KeeperData, type KeeperMore } from './logic';
+import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, keeperError, KEEPER_SYSTEM, type Allow, type Ask, type KeeperData, type KeeperMore, type ChatTurn, historyFrom, keepChat } from './logic';
+import { useDay } from '../day/store';
+import { entryOf, habitChain, habitsFor } from '../day/logic';
+import { upcomingDates } from '../areas/logic';
 import { useSchedule } from '../schedule/store';
 import { blocksFor, clock12, isWorkday, labelOf, liveTasks, planOf } from '../schedule/logic';
 import { MOVES, upcomingInterviews, weekScore, jobClock, JOB_GOAL, PREP } from '../areas/jobLogic';
@@ -32,6 +35,8 @@ import { moneyBrief } from '../money/logic';
 
 const KEY = SYS_PREFIX + 'keeper';
 const NOTE = SYS_PREFIX + 'keeper.note';
+/** The conversation, kept on this device only (like the key): it can hold chapter text and private questions. */
+const CHAT = SYS_PREFIX + 'keeper.chat';
 const MODEL = 'claude-opus-5-5';
 
 interface Saved { apiKey: string; allow: Allow }
@@ -47,7 +52,14 @@ interface KeeperState {
   forget: () => Promise<void>;
   setAllow: (a: Allow) => Promise<void>;
   /** Ask the Keeper something. Resolves to its reply text. */
-  ask: (kind: Ask, extra?: { chapterTitle?: string; chapterText?: string; query?: string; question?: string }, history?: { role: 'user' | 'assistant'; content: string }[]) => Promise<string>;
+  ask: (kind: Ask, extra?: { chapterTitle?: string; chapterText?: string; query?: string; question?: string }, history?: { role: 'user' | 'assistant'; content: string }[], onText?: (soFar: string) => void) => Promise<string>;
+  /** The conversation on the Keeper's page, and the reply being written (null when quiet). */
+  chat: ChatTurn[];
+  live: string | null;
+  /** Ask in the conversation: adds the question, streams the answer in, keeps both. */
+  send: (kind: Ask, you: string, extra?: { chapterTitle?: string; chapterText?: string; query?: string; question?: string }) => Promise<void>;
+  /** Start a fresh conversation. */
+  newChat: () => Promise<void>;
   /** Today's morning note, written once a day. */
   morning: () => Promise<void>;
 }
@@ -60,13 +72,16 @@ export const useKeeper = create<KeeperState>((set, get) => ({
   allow: DEFAULT_ALLOW,
   note: null,
   error: null,
+  chat: [],
+  live: null,
 
   async load() {
     if (get().loaded) return;
     const s = await kvGet<Saved>(KEY);
     const note = await kvGet<{ date: string; text: string }>(NOTE);
+    const chat = await kvGet<ChatTurn[]>(CHAT);
     if (s?.apiKey) apiKey = s.apiKey;
-    set({ loaded: true, enabled: Boolean(s?.apiKey), allow: { ...DEFAULT_ALLOW, ...(s?.allow ?? {}) }, note: note ?? null });
+    set({ loaded: true, enabled: Boolean(s?.apiKey), allow: { ...DEFAULT_ALLOW, ...(s?.allow ?? {}) }, note: note ?? null, chat: Array.isArray(chat) ? chat : [] });
   },
 
   async setKey(k) {
@@ -79,7 +94,8 @@ export const useKeeper = create<KeeperState>((set, get) => ({
     apiKey = '';
     await kvDel(KEY);
     await kvDel(NOTE);
-    set({ enabled: false, note: null });
+    await kvDel(CHAT);
+    set({ enabled: false, note: null, chat: [] });
   },
 
   async setAllow(allow) {
@@ -87,7 +103,7 @@ export const useKeeper = create<KeeperState>((set, get) => ({
     if (apiKey) await kvSet(KEY, { apiKey, allow } satisfies Saved);
   },
 
-  async ask(kind, extra = {}, history = []) {
+  async ask(kind, extra = {}, history = [], onText) {
     if (!apiKey) throw new Error('The Keeper is off. Add an Anthropic API key in Settings.');
     await Promise.all([useLedger.getState().load(), useManuscripts.getState().load(), useReview.getState().load(), useShelf.getState().load(), usePub.getState().load(), useChapel.getState().load(), useRefs.getState().load()]);
     const l = useLedger.getState();
@@ -111,17 +127,25 @@ export const useKeeper = create<KeeperState>((set, get) => ({
     const textOf = (content: { type: string; text?: string }[]) => content.flatMap((b) => (b.type === 'text' && b.text ? [b.text] : [])).join('\n').trim();
     try {
       let res: { stop_reason: string | null; content: { type: string; text?: string }[] };
+      // Streamed, so the words appear as they're written; `onText` gets everything so far.
+      let soFar = '';
+      const feed = (delta: string) => { soFar += delta; onText?.(soFar); };
       try {
-        // With refusal fallbacks on: a declined request is re-run on another model inside the same call.
-        res = await client.beta.messages.create({
+        // With refusal fallbacks on: a declined request is re-run on another model inside the same stream.
+        const s = client.beta.messages.stream({
           model: MODEL, max_tokens: 16000, output_config: { effort },
           betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
           system, messages,
         });
+        s.on('text', feed);
+        res = await s.finalMessage();
       } catch (e) {
         // If this account doesn't take the fallback setting, ask again plainly rather than fail.
         if (!(e instanceof Anthropic.BadRequestError && fallbackRejected(e.message))) throw e;
-        res = await client.messages.create({ model: MODEL, max_tokens: 16000, output_config: { effort }, system, messages });
+        soFar = ''; onText?.('');
+        const s = client.messages.stream({ model: MODEL, max_tokens: 16000, output_config: { effort }, system, messages });
+        s.on('text', feed);
+        res = await s.finalMessage();
       }
       if (res.stop_reason === 'refusal') throw new Error('The Keeper couldn’t answer that one.');
       const text = textOf(res.content);
@@ -137,6 +161,28 @@ export const useKeeper = create<KeeperState>((set, get) => ({
       set({ error: msg });
       throw new Error(msg);
     }
+  },
+
+  async send(kind, you, extra = {}) {
+    if (get().live !== null) return;
+    const history = historyFrom(get().chat);
+    set({ chat: [...get().chat, { who: 'you', text: you, sent: extra.question ?? you }], live: '' });
+    let reply: ChatTurn;
+    try {
+      const text = await get().ask(kind, extra, history, (soFar) => set({ live: soFar }));
+      reply = { who: 'keeper', text };
+    } catch (e) {
+      reply = { who: 'keeper', text: e instanceof Error ? e.message : String(e), failed: true };
+    }
+    const chat = [...get().chat, reply];
+    set({ chat, live: null });
+    await kvSet(CHAT, keepChat(chat));
+  },
+
+  async newChat() {
+    if (get().live !== null) return;
+    set({ chat: [] });
+    await kvDel(CHAT);
   },
 
   async morning() {
@@ -214,6 +260,14 @@ async function moreContext(allow: Allow): Promise<KeeperMore> {
     blocks: isWorkday(sch.settings, today) ? blocksFor(sch.settings).map((b) => ({ time: clock12(b.from), label: labelOf(sch, today, b.i).text, done: plan.done.includes(b.i) })) : [],
     tasks: liveTasks(sch.weeks[mon]).map((t) => ({ text: t.text, day: t.day ? ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'][t.day] : undefined, done: Boolean(t.done) })),
   };
+  await Promise.all([useDay.getState().load(), a.hearth.getState().load()]);
+  const day = useDay.getState();
+  const entry = entryOf(day.days, today);
+  more.plan = {
+    intentions: entry.intentions.map((i) => ({ area: i.area, text: i.text, state: i.state })),
+    habits: habitsFor(day.habits, entry, today).map((h) => ({ name: h.name, streak: habitChain(h, day.days, today).current, done: entry.done.includes(h.id) })),
+  };
+  more.dates = upcomingDates(a.hearth.getState().items, today, 30);
   more.projects = a.observatory.getState().items.filter((i) => i.list === 'projects').map((i) => ({ name: i.text, kind: i.kind ?? 'project', stage: i.stage ?? 'idea' }));
   return more;
 }

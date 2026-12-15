@@ -3,12 +3,10 @@ import { rise } from '../../shell/lamp';
 import { go } from '../../shell/router';
 import { useDrafts } from '../drafts/store';
 import { useManuscripts } from '../manuscripts/store';
-import { historyFrom, type Ask } from './logic';
+import { replyBlocks, type Ask } from './logic';
 import { useKeeper } from './store';
 import '../../styles/cabin.css';
 import '../../styles/keeper.css';
-
-interface Turn { who: 'you' | 'keeper'; text: string; sent?: string; failed?: boolean }
 
 const PRESETS: { kind: Ask; label: string; you: string }[] = [
   { kind: 'letter', label: 'This week’s letter', you: 'Write me this week’s letter.' },
@@ -24,26 +22,22 @@ export default function KeeperPage() {
   const mss = useManuscripts();
   const drafts = useDrafts();
   useEffect(() => { void k.load(); void mss.load(); void drafts.load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [busy, setBusy] = useState(false);
+  const turns = k.chat;
+  const busy = k.live !== null;
+  const end = useRef<HTMLDivElement>(null);
+  // Follow the reply as it's written, but only while the bottom is in view (don't yank someone reading back).
+  useEffect(() => {
+    const el = end.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight + 160) el.scrollIntoView({ block: 'end', behavior: 'auto' });
+  }, [k.live, turns.length]);
   const [q, setQ] = useState('');
   const [mode, setMode] = useState<Ask>('free');
   const [chapter, setChapter] = useState('');
   const [letter, setLetter] = useState('');
 
-  const run = async (kind: Ask, you: string, extra: Parameters<typeof k.ask>[1] = {}) => {
-    const history = historyFrom(turns);
-    setTurns((t) => [...t, { who: 'you', text: you, sent: extra.question ?? you }]);
-    setBusy(true);
-    try {
-      const text = await k.ask(kind, extra, history);
-      setTurns((t) => [...t, { who: 'keeper', text }]);
-    } catch (e) {
-      setTurns((t) => [...t, { who: 'keeper', text: e instanceof Error ? e.message : String(e), failed: true }]);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const run = (kind: Ask, you: string, extra: Parameters<typeof k.ask>[1] = {}) => k.send(kind, you, extra);
   const chapters = mss.manuscripts.flatMap((m) => m.chapters.map((c, i) => ({ key: `${m.id}/${c.id}`, label: `${m.title} · ${i + 1}. ${c.title}`, title: c.title })));
 
   if (!k.loaded) return null;
@@ -96,10 +90,21 @@ export default function KeeperPage() {
           )}
 
           <section className="convo">
-            {turns.length === 0 && <p className="dim" style={{ textAlign: 'center' }}>Pick one above, or ask in your own words below.</p>}
-            {turns.map((t, i) => <div key={i} className={`turn ${t.who}`}><span className="mono">{t.who === 'you' ? 'You' : 'The Keeper'}</span><p>{t.text}</p></div>)}
-            {busy && <div className="turn keeper thinking"><span className="mono">The Keeper</span><p><i /><i /><i /></p></div>}
+            {turns.length === 0 && <p className="dim" style={{ textAlign: 'center' }}>Pick one above, or ask in your own words below. Follow-up questions remember what was said.</p>}
+            {turns.map((t, i) => (
+              <div key={i} className={`turn ${t.who}${t.failed ? ' failed' : ''}`}>
+                <span className="mono">{t.who === 'you' ? 'You' : 'The Keeper'}</span>
+                {t.who === 'keeper' && !t.failed ? <Reply text={t.text} /> : <p>{t.text}</p>}
+              </div>
+            ))}
+            {busy && (k.live
+              ? <div className="turn keeper writing" aria-live="polite"><span className="mono">The Keeper · writing</span><Reply text={k.live} /></div>
+              : <div className="turn keeper thinking"><span className="mono">The Keeper · thinking</span><p><i /><i /><i /></p></div>)}
+            <div ref={end} />
           </section>
+          {turns.length > 0 && !busy && (
+            <div className="keeper-new"><button className="btn ghost sm" onClick={() => { if (confirm('Start a new conversation? This one will be cleared from this device.')) void k.newChat(); }}>New conversation</button></div>
+          )}
 
           <form className="keeper-ask" onSubmit={(e) => { e.preventDefault(); if (q.trim()) { const v = q; setQ(''); void run('free', v, { question: v }); } }}>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask the Keeper…" aria-label="Ask the Keeper" disabled={busy} />
@@ -109,6 +114,21 @@ export default function KeeperPage() {
           <p className="mono faint keeper-foot">Reads: {Object.entries(k.allow).filter(([, v]) => v).map(([n]) => n).join(', ') || 'nothing'} · change in Settings</p>
         </>
       )}
+    </div>
+  );
+}
+
+/** A reply with its light formatting (bold labels, lists, small headings), built from text only, never HTML. */
+function Reply({ text }: { text: string }) {
+  return (
+    <div className="reply">
+      {replyBlocks(text).map((b, i) => {
+        const parts = b.parts.map((p, j) => (p.bold ? <strong key={j}>{p.text}</strong> : <span key={j}>{p.text}</span>));
+        if (b.kind === 'h') return <h4 key={i}>{parts}</h4>;
+        if (b.kind === 'li') return <p key={i} className="li">{parts}</p>;
+        if (b.kind === 'ol') return <p key={i} className="li ol">{parts}</p>;
+        return <p key={i}>{parts}</p>;
+      })}
     </div>
   );
 }

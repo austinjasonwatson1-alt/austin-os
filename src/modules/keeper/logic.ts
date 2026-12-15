@@ -211,3 +211,38 @@ export function historyFrom(turns: ChatTurn[], maxPairs = 8): { role: 'user' | '
   }
   return pairs.slice(-maxPairs).flat();
 }
+
+/**
+ * The conversation as it's kept on this device: the last `max` turns, ending on an answer.
+ * A question left without a reply (the page was closed mid-answer) is dropped, so it can be asked again.
+ */
+export function keepChat(turns: ChatTurn[], max = 80): ChatTurn[] {
+  const out = turns.filter((t) => t.text.trim());
+  while (out.length && out[out.length - 1].who === 'you') out.pop();
+  let kept = out.slice(-max);
+  // Never start on a reply whose question was cut off.
+  while (kept.length && kept[0].who === 'keeper') kept = kept.slice(1);
+  return kept;
+}
+
+/** A reply's light formatting, read without any HTML: paragraphs, list items, small headings and **bold**. */
+export type ReplyBlock = { kind: 'p' | 'li' | 'ol' | 'h'; parts: { text: string; bold?: boolean }[] };
+
+export function replyBlocks(text: string): ReplyBlock[] {
+  const inline = (s: string) => s.split(/(\*\*[^*]+\*\*)/).filter(Boolean)
+    .map((x) => (x.startsWith('**') && x.endsWith('**') && x.length > 4 ? { text: x.slice(2, -2), bold: true } : { text: x }));
+  const out: ReplyBlock[] = [];
+  let para: string[] = [];
+  const flush = () => { if (para.length) out.push({ kind: 'p', parts: inline(para.join('\n')) }); para = []; };
+  for (const raw of text.replace(/\r/g, '').split('\n')) {
+    const line = raw.trim();
+    let m: RegExpMatchArray | null;
+    if (!line) flush();
+    else if ((m = line.match(/^#{1,4}\s+(.*)$/))) { flush(); out.push({ kind: 'h', parts: inline(m[1].replace(/^\*\*(.*)\*\*$/, '$1')) }); }
+    else if ((m = line.match(/^[-*•]\s+(.*)$/))) { flush(); out.push({ kind: 'li', parts: inline(m[1]) }); }
+    else if ((m = line.match(/^(\d+[.)])\s+(.*)$/))) { flush(); out.push({ kind: 'ol', parts: [{ text: `${m[1]} ` }, ...inline(m[2])] }); }
+    else para.push(line);
+  }
+  flush();
+  return out;
+}

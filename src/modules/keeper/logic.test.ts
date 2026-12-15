@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, historyFrom, keeperError } from './logic';
+import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, historyFrom, keepChat, keeperError, replyBlocks } from './logic';
 import { DEFAULT_PUB } from '../pub/types';
 
 const data = {
@@ -127,5 +127,28 @@ describe('the conversation so far', () => {
     ]);
     const many = Array.from({ length: 30 }, (_, i) => [{ who: 'you' as const, text: `q${i}` }, { who: 'keeper' as const, text: `a${i}` }]).flat();
     expect(historyFrom(many, 3).map((m) => m.content)).toEqual(['q27', 'a27', 'q28', 'a28', 'q29', 'a29']);
+  });
+});
+
+describe('keeping the conversation', () => {
+  it('drops an unanswered question and never starts on a reply', () => {
+    const t = [
+      { who: 'you' as const, text: 'One' }, { who: 'keeper' as const, text: 'A' },
+      { who: 'you' as const, text: 'Two' }, { who: 'keeper' as const, text: 'B' },
+      { who: 'you' as const, text: 'Three, left hanging' },
+    ];
+    expect(keepChat(t).map((x) => x.text)).toEqual(['One', 'A', 'Two', 'B']);
+    expect(keepChat(t, 3).map((x) => x.text)).toEqual(['Two', 'B']);
+    expect(keepChat([{ who: 'keeper', text: '  ' }])).toEqual([]);
+  });
+});
+
+describe('reading a reply', () => {
+  it('turns light markdown into blocks, never HTML', () => {
+    const b = replyBlocks('## The week\n\nYou wrote **five** days.\nGood.\n\n- First <b>thing</b>\n* Second\n1. Do this');
+    expect(b.map((x) => x.kind)).toEqual(['h', 'p', 'li', 'li', 'ol']);
+    expect(b[1].parts).toEqual([{ text: 'You wrote ' }, { text: 'five', bold: true }, { text: ' days.\nGood.' }]);
+    expect(b[2].parts[0].text).toBe('First <b>thing</b>');
+    expect(b[4].parts[0].text).toBe('1. ');
   });
 });

@@ -48,3 +48,18 @@
 .keeper-mic.on i, .keeper-mic.on i::after { border-color: #fff; }
 @keyframes mic { to { box-shadow: 0 0 0 8px rgba(229, 83, 75, .2); } }
 @media (prefers-reduced-motion: reduce) { .keeper-mic.on { animation: none; } }
+
+/* Replies with light formatting, streamed in as they're written. */
+.turn.keeper .reply p { font-family: var(--serif); font-size: 16px; }
+.turn .reply h4 { margin: 14px 0 0; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); }
+.turn .reply h4:first-child { margin-top: 6px; }
+.turn .reply strong { color: var(--bone, #efe9dc); font-weight: 600; }
+.turn .reply p.li { position: relative; margin-top: 4px; padding-left: 18px; }
+.turn .reply p.li::before { content: ''; position: absolute; left: 4px; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: var(--lamp); opacity: .7; }
+.turn .reply p.li.ol { padding-left: 0; }
+.turn .reply p.li.ol::before { display: none; }
+.turn.keeper.writing .reply > :last-child::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--lamp); animation: caret-blink 1s steps(2) infinite; }
+@keyframes caret-blink { to { opacity: 0; } }
+.turn.failed { border-style: dashed; opacity: .85; }
+.keeper-new { display: flex; justify-content: center; margin: -4px 0 14px; }
+@media (prefers-reduced-motion: reduce) { .turn.keeper.writing .reply > :last-child::after { animation: none; } }

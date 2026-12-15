@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaHeat, areaMinutes, areaStreak, areaWeek, describeArea, hearthGlance } from './logic';
+import { areaHeat, areaMinutes, areaStreak, areaWeek, describeArea, hearthGlance, upcomingDates } from './logic';
 
 describe('office and observatory', () => {
   const days = { '2026-11-19': { focus: 90, planning: 30 }, '2026-11-20': { focus: 60 } };
@@ -45,5 +45,18 @@ describe('the Hearth at a glance', () => {
   it('wraps a date into next year and is calm when empty', () => {
     expect(hearthGlance(items, {}, '2026-12-21', '2026-12-21').next).toEqual({ text: 'Anniversary', in: 175, also: 0 });
     expect(hearthGlance([], {}, '2026-11-22', '2026-11-16')).toEqual({ next: null, weekMins: 0, lastMoment: null });
+  });
+});
+
+describe('the Hearth dates ahead', () => {
+  it('lists dates within the window, soonest first, rolling yearly ones forward', () => {
+    const items = [
+      { list: 'dates', text: 'Anniversary', when: '2020-06-14' },
+      { list: 'dates', text: 'Her birthday', when: '1992-12-20' },
+      { list: 'dates', text: 'Christmas Eve', when: '2026-12-24' },
+      { list: 'moments', text: 'Not a date', when: '2026-12-16' },
+    ];
+    expect(upcomingDates(items, '2026-12-15', 30)).toEqual([{ text: 'Her birthday', in: 5 }, { text: 'Christmas Eve', in: 9 }]);
+    expect(upcomingDates(items, '2026-12-15').map((d) => d.text)).toEqual(['Her birthday', 'Christmas Eve', 'Anniversary']);
   });
 });

@@ -57,13 +57,19 @@ export function moneyYear(items: { list: string; amount?: number; date: string; 
 
 export const money = (n: number) => `${n < 0 ? '\u2212' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: Math.abs(n) % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
+/** The Hearth's dates to remember, soonest first, with days to go (yearly dates roll to their next time). Only those within `within` days. */
+export function upcomingDates(items: { list: string; text: string; when?: string }[], today: string, within = Infinity): { text: string; in: number }[] {
+  return items.filter((i) => i.list === 'dates' && i.when)
+    .map((i) => ({ text: i.text, in: daysTo(nextOccurrence(i.when!, today, true), today) }))
+    .filter((d) => d.in <= within)
+    .sort((a, b) => a.in - b.in);
+}
+
 /** The Hearth at a glance: the next date that matters, time together this week, the last moment kept. */
 export function hearthGlance(items: { list: string; text: string; date: string; when?: string }[], days: AreaData['days'], today: string, monday: string): {
   next: { text: string; in: number; also: number } | null; weekMins: number; lastMoment: { text: string; ago: number } | null;
 } {
-  const ahead = items.filter((i) => i.list === 'dates' && i.when)
-    .map((i) => ({ text: i.text, in: daysTo(nextOccurrence(i.when!, today, true), today) }))
-    .sort((a, b) => a.in - b.in);
+  const ahead = upcomingDates(items, today);
   const next = ahead[0] ? { ...ahead[0], also: ahead.filter((a) => a.in <= 30).length - (ahead[0].in <= 30 ? 1 : 0) } : null;
   let weekMins = 0;
   for (let d = monday; d <= today; d = addDays(d, 1)) weekMins += areaMinutes(days[d]);
