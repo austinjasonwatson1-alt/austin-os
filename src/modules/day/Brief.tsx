@@ -14,6 +14,8 @@ import { useLedger } from '../ledger/store';
 import { LIFE_AREAS, lifeStreak } from '../life/logic';
 import { useLifeInput } from '../life/useLifeInput';
 import { morningBrief } from './brief';
+import { closeNudge } from '../review/logic';
+import { useReview } from '../review/store';
 import { AreaMark, Lantern } from './parts';
 
 /** The top of The Day: what today asks of each part of life, the calendar, and the whole-life streak. */
@@ -24,7 +26,8 @@ export function MorningBrief({ today }: { today: string }) {
   const office = AREA_STORES.office();
   const forge = AREA_STORES.forge();
   const feeds = useFeeds();
-  useEffect(() => { void feeds.load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const rv = useReview();
+  useEffect(() => { void feeds.load(); void rv.load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const moves = movesOn(office.days, today);
   const dl = nextDeadline(ledger.deadlines, today);
@@ -64,6 +67,7 @@ export function MorningBrief({ today }: { today: string }) {
         </ul>
         <div className="brief-acts">
           <button className="qlamp" onClick={() => go('/cabin/timer')}><span aria-hidden>◉</span> Lamp mode</button>
+          {rv.loaded && closeNudge(today, rv.years) !== null && <button className="btn sm brief-close" onClick={() => go('/year')}><span aria-hidden>✦</span> Close {closeNudge(today, rv.years)}</button>}
           {desk && <a className="btn sm" href={desk} target="_blank" rel="noopener noreferrer">Open the Recruiter Desk ↗</a>}
         </div>
         {events.length > 0 && <Events events={events} />}

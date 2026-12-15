@@ -3,7 +3,8 @@ import { rise } from '../../shell/lamp';
 import { go } from '../../shell/router';
 import { useDrafts } from '../drafts/store';
 import { useManuscripts } from '../manuscripts/store';
-import { replyBlocks, type Ask } from './logic';
+import type { Ask } from './logic';
+import { Reply } from './Reply';
 import { useKeeper } from './store';
 import '../../styles/cabin.css';
 import '../../styles/keeper.css';
@@ -114,21 +115,6 @@ export default function KeeperPage() {
           <p className="mono faint keeper-foot">Reads: {Object.entries(k.allow).filter(([, v]) => v).map(([n]) => n).join(', ') || 'nothing'} · change in Settings</p>
         </>
       )}
-    </div>
-  );
-}
-
-/** A reply with its light formatting (bold labels, lists, small headings), built from text only, never HTML. */
-function Reply({ text }: { text: string }) {
-  return (
-    <div className="reply">
-      {replyBlocks(text).map((b, i) => {
-        const parts = b.parts.map((p, j) => (p.bold ? <strong key={j}>{p.text}</strong> : <span key={j}>{p.text}</span>));
-        if (b.kind === 'h') return <h4 key={i}>{parts}</h4>;
-        if (b.kind === 'li') return <p key={i} className="li">{parts}</p>;
-        if (b.kind === 'ol') return <p key={i} className="li ol">{parts}</p>;
-        return <p key={i}>{parts}</p>;
-      })}
     </div>
   );
 }

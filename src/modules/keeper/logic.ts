@@ -161,15 +161,19 @@ How to answer. Think before you speak. Look for the pattern behind the numbers (
 
 Match the length to the question. A quick question gets a few plain sentences. A review, a plan, a "what should I do about…" or a craft question deserves a fuller answer, and you may use a short list or a few bold labels when that helps him act on it. Speak to him directly, like a trusted mentor, never like a coach or an app, and never guilt-trip.`;
 
-export type Ask = 'morning' | 'week' | 'craft' | 'query' | 'free' | 'letter';
+export type Ask = 'morning' | 'week' | 'craft' | 'query' | 'free' | 'letter' | 'year';
+
+/** What a question can carry beyond the briefing. */
+export interface AskExtra { chapterTitle?: string; chapterText?: string; query?: string; question?: string; year?: number; yearNotes?: string }
 
 /** The instruction for each kind of request. */
-export function askPrompt(kind: Ask, extra: { chapterTitle?: string; chapterText?: string; query?: string; question?: string }): string {
+export function askPrompt(kind: Ask, extra: AskExtra): string {
   switch (kind) {
     case 'morning': return 'Write this morning\'s note: two or three sentences on where he stands and the one thing most worth doing today. If last week\'s intention exists, connect to it.';
     case 'week': return 'Look across the last few weeks: what patterns do you see in when and how he writes best, what keeps getting in the way, and one concrete intention for next week. Under 150 words.';
     case 'craft': return `Give craft help on the chapter "${extra.chapterTitle ?? ''}". ${extra.chapterText ? `Here is the chapter text:\n\n${extra.chapterText}\n\n` : 'You have only its title, status and word count, not its text. '}Draw on the craft notes from books on his shelf, and on scenes in his Scene Library of the same kind, where they genuinely apply (name the book and the move). Three specific suggestions at most.`;
     case 'query': return `Critique this query letter for a debut domestic thriller, as an experienced agent would read it: hook, stakes, voice, comps, length, and what to cut. Then offer a tightened opening paragraph.\n\n${extra.query ?? ''}`;
+    case 'year': return `Write the letter that closes ${extra.year ?? 'the year'}. Here is the year in numbers and in his own words:\n\n${extra.yearNotes ?? ''}\n\nRead it as a whole: what this year was really about, what he built (on the page and off it), the turn or season where something changed, what it cost, and what he is carrying out of it. Name specific numbers and his own words back to him. Then one paragraph on ${extra.year ? extra.year + 1 : 'the year ahead'}: not resolutions, one or two honest invitations that follow from this year. Warm, plain, unhurried; about 300 words, signed "— the Keeper".`;
     case 'letter': return 'Write this week\'s letter from the Keeper about the whole life, not just the writing: how the week went across the book, faith, the job search, the things he is building, the body, the dogs and the people he loves; what one part gave to another; what was left out in the cold; and one gentle, concrete invitation for the week ahead. Warm, honest, specific to the numbers, under 220 words, signed "— the Keeper".';
     default: return extra.question ?? '';
   }

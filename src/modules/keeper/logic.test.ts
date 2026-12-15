@@ -152,3 +152,12 @@ describe('reading a reply', () => {
     expect(b[4].parts[0].text).toBe('1. ');
   });
 });
+
+describe('the year letter', () => {
+  it('carries the year and his own words', () => {
+    const p = askPrompt('year', { year: 2026, yearNotes: 'Hours: 410. The best of it: finishing act one.' });
+    expect(p).toContain('closes 2026');
+    expect(p).toContain('finishing act one');
+    expect(p).toContain('2027');
+  });
+});

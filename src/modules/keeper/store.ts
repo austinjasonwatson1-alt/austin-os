@@ -15,7 +15,7 @@ import { usePub } from '../pub/store';
 import { useReview } from '../review/store';
 import { useShelf } from '../shelf/store';
 import { useRefs } from '../refs/store';
-import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, keeperError, KEEPER_SYSTEM, type Allow, type Ask, type KeeperData, type KeeperMore, type ChatTurn, historyFrom, keepChat } from './logic';
+import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, keeperError, KEEPER_SYSTEM, type Allow, type Ask, type AskExtra, type KeeperData, type KeeperMore, type ChatTurn, historyFrom, keepChat } from './logic';
 import { useDay } from '../day/store';
 import { entryOf, habitChain, habitsFor } from '../day/logic';
 import { upcomingDates } from '../areas/logic';
@@ -52,12 +52,12 @@ interface KeeperState {
   forget: () => Promise<void>;
   setAllow: (a: Allow) => Promise<void>;
   /** Ask the Keeper something. Resolves to its reply text. */
-  ask: (kind: Ask, extra?: { chapterTitle?: string; chapterText?: string; query?: string; question?: string }, history?: { role: 'user' | 'assistant'; content: string }[], onText?: (soFar: string) => void) => Promise<string>;
+  ask: (kind: Ask, extra?: AskExtra, history?: { role: 'user' | 'assistant'; content: string }[], onText?: (soFar: string) => void) => Promise<string>;
   /** The conversation on the Keeper's page, and the reply being written (null when quiet). */
   chat: ChatTurn[];
   live: string | null;
   /** Ask in the conversation: adds the question, streams the answer in, keeps both. */
-  send: (kind: Ask, you: string, extra?: { chapterTitle?: string; chapterText?: string; query?: string; question?: string }) => Promise<void>;
+  send: (kind: Ask, you: string, extra?: AskExtra) => Promise<void>;
   /** Start a fresh conversation. */
   newChat: () => Promise<void>;
   /** Today's morning note, written once a day. */

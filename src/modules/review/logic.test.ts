@@ -105,3 +105,46 @@ describe('the Keeper\u2019s Sunday letter', () => {
     expect(letterDue(sun, '2026-11-09', '2026-11-16', false, true)).toBe(false);
   });
 });
+
+import { closeNudge, closeSteps, goalsFor, yearNotes, yearToClose } from './logic';
+describe('closing the year', () => {
+  it('knows which year is there to close', () => {
+    expect(yearToClose('2026-12-15')).toBe(2026);
+    expect(yearToClose('2027-01-20')).toBe(2026);
+    expect(yearToClose('2027-02-01')).toBeNull();
+    expect(yearToClose('2026-11-30')).toBeNull();
+  });
+  it('counts the steps done', () => {
+    expect(closeSteps(undefined, { goals: 0 }, false).done).toBe(0);
+    const half = closeSteps({ best: 'The draft', hard: 'Nights', grateful: ' ' }, { readingGoal: 30, goals: 0 }, true);
+    expect(half.steps.filter((s) => s.done).map((s) => s.k)).toEqual(['look', 'reading']);
+    const all = closeSteps({ best: 'a', hard: 'b', grateful: 'c', letter: { text: 'Dear', at: 'x' }, closedAt: 'x' }, { readingGoal: 30, goals: 2 }, false);
+    expect(all.done).toBe(6);
+  });
+  it('finds the one-year goals for a year', () => {
+    const g = [{ horizon: '1y', by: '2027-12-31' }, { horizon: '3y', by: '2027-06-01' }, { horizon: '1y', by: '2026-12-31' }];
+    expect(goalsFor(g, 2027)).toHaveLength(1);
+  });
+});
+
+describe('the year for the Keeper', () => {
+  it('lays out the numbers and his answers', () => {
+    const y = yearReview({ days: { '2026-03-02': { writing: 200 }, '2026-03-03': { writing: 40 } }, thresholds: { elite: 180, good: 80, warn: 30 }, weekly: { elite: 700, good: 450, warn: 250 }, chapel: {}, manuscripts: [], books: [], answeredOn: [] }, 2026, '2026-12-15');
+    const n = yearNotes(y, { best: 'Finished act one', word: 'Steady' });
+    expect(n).toContain('4h on 2 of');
+    expect(n).toContain('Best month: March');
+    expect(n).toContain('the best of the year: Finished act one');
+    expect(n).toContain('His word for 2027: Steady');
+    expect(n).not.toContain('What got in the way');
+  });
+});
+
+describe('the nudge to close the year', () => {
+  it('shows from mid-December to the end of January until sealed', () => {
+    expect(closeNudge('2026-12-14', {})).toBeNull();
+    expect(closeNudge('2026-12-15', undefined)).toBe(2026);
+    expect(closeNudge('2027-01-31', { 2026: { best: 'x' } })).toBe(2026);
+    expect(closeNudge('2027-01-05', { 2026: { closedAt: '2026-12-31T20:00:00Z' } })).toBeNull();
+    expect(closeNudge('2027-02-01', {})).toBeNull();
+  });
+});

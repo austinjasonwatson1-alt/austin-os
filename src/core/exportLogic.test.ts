@@ -62,3 +62,12 @@ describe('backup health', () => {
     expect(backupHealth({ fileName: 'b.json', permission: 'granted', lastWriteAt: ago(1), lastDrill: ago(2), now })).toMatchObject({ level: 'ok', action: 'none' });
   });
 });
+
+describe('closed years export', () => {
+  it('writes each closed year with its letter', () => {
+    const f = exportFiles({ 'review.v1': { reviews: {}, years: { 2026: { best: 'Finished the draft', word: 'Steady', letter: { text: 'Dear Austin', at: 'x' } } } } }, '{}', '2026-12-31');
+    expect(f['writing/years-closed.md']).toContain('## 2026');
+    expect(f['writing/years-closed.md']).toContain('**A word for 2027:** Steady');
+    expect(f['writing/years-closed.md']).toContain('Dear Austin');
+  });
+});

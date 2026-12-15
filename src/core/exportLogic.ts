@@ -73,6 +73,8 @@ CSV files open in Excel, Numbers or Google Sheets. Markdown (.md) files are plai
   if (has('review.v1')) {
     const rv = obj(obj(dump['review.v1']).reviews);
     f['writing/weekly-reviews.md'] = `# Weekly reviews\n\n${Object.keys(rv).sort().reverse().map((w) => { const r = obj(rv[w]); return `## Week of ${w}\n\n**What worked:** ${str(r.worked)}\n\n**What got in the way:** ${str(r.didnt)}\n\n**Intention:** ${str(r.intention)}\n`; }).join('\n')}`;
+    const yrs = obj(obj(dump['review.v1']).years);
+    if (Object.keys(yrs).length) f['writing/years-closed.md'] = `# Years closed\n\n${Object.keys(yrs).sort().reverse().map((y) => { const c = obj(yrs[y]); return `## ${y}\n\n**The best of it:** ${str(c.best)}\n\n**What got in the way:** ${str(c.hard)}\n\n**Grateful for:** ${str(c.grateful)}\n\n**A word for ${Number(y) + 1}:** ${str(c.word)}\n${obj(c.letter).text ? `\n### The Keeper's letter\n\n${str(obj(c.letter).text)}\n` : ''}`; }).join('\n')}`;
   }
   if (has('drafts.v1') && arr(obj(dump['drafts.v1']).sprints).length) {
     f['writing/sprints.csv'] = csv(['day', 'minutes', 'words', 'finished', 'manuscript', 'chapter'], arr(obj(dump['drafts.v1']).sprints).map((s) => [s.day, s.minutes, s.words, s.completed ? 'yes' : 'no', s.ms, s.ch]));

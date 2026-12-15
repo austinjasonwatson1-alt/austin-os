@@ -10,8 +10,23 @@ export interface Review {
   letter?: { text: string; at: string };
 }
 
+/** Closing a year: three questions, a word for the next one, the Keeper's year letter, and the seal. */
+export interface YearClose {
+  best?: string;
+  hard?: string;
+  grateful?: string;
+  /** One word to carry into the next year. */
+  word?: string;
+  letter?: { text: string; at: string };
+  closedAt?: string;
+  /** Last changed (ISO time), so sync keeps the newest version. */
+  edited?: string;
+}
+
 export interface ReviewData {
   reviews: Record<string, Review>;
+  /** Keyed by the year closed, e.g. "2026". */
+  years?: Record<string, YearClose>;
 }
 
 export const DEFAULT_REVIEW: ReviewData = { reviews: {} };

@@ -8,7 +8,9 @@ import { fmtMins } from '../ledger/logic';
 import { useLedger } from '../ledger/store';
 import { useManuscripts } from '../manuscripts/store';
 import { useShelf } from '../shelf/store';
-import { yearReview } from './logic';
+import { yearReview, yearToClose } from './logic';
+import CloseYear from './CloseYear';
+import { useReview } from './store';
 import '../../styles/cabin.css';
 import '../../styles/ledger.css';
 import '../../styles/review.css';
@@ -21,9 +23,11 @@ export default function YearPage() {
   const chapel = useChapel();
   const mss = useManuscripts();
   const shelf = useShelf();
-  useEffect(() => { void ledger.load(); void chapel.load(); void mss.load(); void shelf.load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const rv = useReview();
+  useEffect(() => { void ledger.load(); void chapel.load(); void mss.load(); void shelf.load(); void rv.load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const today = todayISO();
-  const [year, setYear] = useState(Number(today.slice(0, 4)));
+  // In January the page opens on the year just gone, so it can be closed.
+  const [year, setYear] = useState(yearToClose(today) ?? Number(today.slice(0, 4)));
   const y = useMemo(() => yearReview({
     days: ledger.days, thresholds: ledger.thresholds, weekly: ledger.weekly, chapel: chapel.days, manuscripts: mss.manuscripts, books: shelf.books,
     answeredOn: chapel.prayers.map((p) => p.answeredOn).filter((d): d is string => Boolean(d)),
@@ -54,6 +58,8 @@ export default function YearPage() {
           <span className="wk-vs mono">{y.logged ? `${Math.round((y.logged / y.elapsed) * 100)}% of days logged` : '—'}</span>
         </div>
       </section>
+
+      {rv.loaded && (year === yearToClose(today) || rv.years?.[year]) && <CloseYear year={year} y={y} />}
 
       <section className="panel year-months rise" style={rise(1)}>
         <div className="panel-h"><p className="panel-t">Month by month</p>{y.bestMonth && <span className="mono faint" style={{ fontSize: 11 }}>best · {MONTHS_LONG[y.bestMonth.m]}</span>}</div>

@@ -200,3 +200,13 @@ describe('the schedule syncs', () => {
     expect(out['schedule.v1'].weeks.w).toHaveLength(1);
   });
 });
+
+describe('closed years sync', () => {
+  it('keeps the newest edit of a year, fills its blanks, and keeps years only one side has', () => {
+    const local = { 'review.v1': { reviews: {}, years: { 2026: { best: 'old best', word: 'Steady', edited: '2026-12-20T10:00:00Z' } } } };
+    const remote = { 'review.v1': { reviews: {}, years: { 2026: { best: 'new best', hard: 'Nights', edited: '2026-12-21T10:00:00Z' }, 2025: { best: 'then' } } } };
+    const w = syncMerge(local, remote) as Record<string, any>;
+    expect(w['review.v1'].years['2026']).toMatchObject({ best: 'new best', hard: 'Nights', word: 'Steady' });
+    expect(w['review.v1'].years['2025'].best).toBe('then');
+  });
+});

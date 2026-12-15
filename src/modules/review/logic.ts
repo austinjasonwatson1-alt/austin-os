@@ -7,7 +7,7 @@ import type { CatKey, DayMap, GradeKey, Thresholds } from '../ledger/types';
 import { CATS } from '../ledger/types';
 import type { Manuscript } from '../manuscripts/types';
 import type { Book } from '../shelf/types';
-import type { ReviewData } from './types';
+import type { ReviewData, YearClose } from './types';
 
 export interface WeekSummary {
   monday: string;
@@ -104,7 +104,8 @@ export const describeReview: Describer = {
   detail: (v) => {
     const r = (v as Partial<ReviewData>).reviews ?? {};
     const sealed = Object.values(r).filter((x) => x.sealedAt).length;
-    return `${Object.keys(r).length} week${Object.keys(r).length === 1 ? '' : 's'} · ${sealed} sealed`;
+    const years = Object.values((v as Partial<ReviewData>).years ?? {}).filter((y) => y.closedAt).length;
+    return `${Object.keys(r).length} week${Object.keys(r).length === 1 ? '' : 's'} · ${sealed} sealed${years ? ` · ${years} year${years === 1 ? '' : 's'} closed` : ''}`;
   },
 };
 
@@ -225,4 +226,60 @@ export function archive(a: ArchiveInputs): ArchiveMonth[] {
   for (const x of a.moments) m(x.date.slice(0, 7)).moments.push(x.text);
   for (const x of a.wins) m(x.date.slice(0, 7)).wins.push(x.text);
   return [...months.values()].sort((x, y) => y.key.localeCompare(x.key));
+}
+
+/* ---------------- closing the year ---------------- */
+
+/** The year there is to close on `today`: December closes this year, January the one just gone; otherwise none. */
+export function yearToClose(today: string): number | null {
+  const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7));
+  return m === 12 ? y : m === 1 ? y - 1 : null;
+}
+
+export interface CloseStep { k: 'look' | 'reflect' | 'letter' | 'reading' | 'goals' | 'seal'; label: string; done: boolean }
+
+/** How far the closing has come: looked back, the three questions, the letter, next year's reading goal and goals, the seal. */
+export function closeSteps(c: YearClose | undefined, next: { readingGoal?: number; goals: number }, looked: boolean): { steps: CloseStep[]; done: number } {
+  const filled = (s?: string) => Boolean(s && s.trim());
+  const steps: CloseStep[] = [
+    { k: 'look', label: 'Look back', done: looked || Boolean(c?.closedAt) },
+    { k: 'reflect', label: 'Three questions', done: filled(c?.best) && filled(c?.hard) && filled(c?.grateful) },
+    { k: 'letter', label: 'The Keeper’s letter', done: Boolean(c?.letter?.text) },
+    { k: 'reading', label: 'A reading goal', done: Boolean(next.readingGoal) },
+    { k: 'goals', label: 'Goals for the year', done: next.goals > 0 },
+    { k: 'seal', label: 'Seal it', done: Boolean(c?.closedAt) },
+  ];
+  return { steps, done: steps.filter((x) => x.done).length };
+}
+
+/** One-year goals that belong to `year` (their target day falls in it). */
+export const goalsFor = <G extends { horizon: string; by: string }>(goals: G[], year: number): G[] => goals.filter((g) => g.horizon === '1y' && g.by.startsWith(`${year}-`));
+
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const hm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`);
+
+/** The year in plain lines for the Keeper's closing letter: the numbers, then his own answers. */
+export function yearNotes(y: YearReview, c: YearClose | undefined): string {
+  const lines = [
+    `Writing-career time: ${hm(y.minutes)} on ${y.logged} of ${y.elapsed} days; ${y.elite} elite days, ${y.zero} zero days.`,
+    y.longest ? `Longest streak: ${y.longest.days} days (${y.longest.from} to ${y.longest.to}).` : '',
+    y.bestMonth ? `Best month: ${MONTH[y.bestMonth.m]} (${hm(y.bestMonth.mins)}). By month: ${y.months.map((m, i) => `${MONTH[i].slice(0, 3)} ${hm(m)}`).join(', ')}.` : '',
+    y.bestDay ? `Best day: ${y.bestDay.date} (${hm(y.bestDay.mins)}).` : '',
+    y.byCat.length ? `Where the hours went: ${y.byCat.map((x) => `${x.k} ${hm(x.mins)}`).join(', ')}.` : '',
+    y.words !== null ? `Words added to the manuscripts: ${y.words.toLocaleString('en-US')}.` : '',
+    `The Chapel: ${hm(y.chapel.minutes)} on ${y.chapel.days} days${y.answered ? `; ${y.answered} answered prayers` : ''}.`,
+    `Books read: ${y.books.length}${y.books.length ? ` (${y.books.map((b) => b.title).join(', ')})` : ''}${y.pages ? `, ${y.pages.toLocaleString('en-US')} pages` : ''}.`,
+    c?.best?.trim() ? `In his words, the best of the year: ${c.best.trim()}` : '',
+    c?.hard?.trim() ? `What got in the way: ${c.hard.trim()}` : '',
+    c?.grateful?.trim() ? `What he is grateful for: ${c.grateful.trim()}` : '',
+    c?.word?.trim() ? `His word for ${y.year + 1}: ${c.word.trim()}` : '',
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+
+/** The Day's nudge to close the year: from December 15 to the end of January, until that year is sealed. */
+export function closeNudge(today: string, years: Record<string, YearClose> | undefined): number | null {
+  const y = yearToClose(today);
+  if (y === null || (today.slice(5, 7) === '12' && today.slice(8) < '15')) return null;
+  return years?.[y]?.closedAt ? null : y;
 }

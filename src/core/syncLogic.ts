@@ -124,7 +124,13 @@ const MERGERS: Record<string, (l: Obj, r: Obj) => Obj> = {
   'review.v1': (l, r) => {
     const reviews: Obj = { ...(isObj(r.reviews) ? r.reviews : {}) };
     for (const [w, v] of Object.entries(isObj(l.reviews) ? l.reviews : {})) reviews[w] = fill(v as Obj, isObj(reviews[w]) ? (reviews[w] as Obj) : {});
-    return { ...l, reviews };
+    // Closed years: the newest edit of each year wins, filling any blanks from the other side.
+    const years: Obj = { ...(isObj(r.years) ? r.years : {}) };
+    for (const [y, v] of Object.entries(isObj(l.years) ? l.years : {})) {
+      const o = isObj(years[y]) ? (years[y] as Obj) : {};
+      years[y] = String(o.edited ?? '') > String((v as Obj).edited ?? '') ? fill(o, v as Obj) : fill(v as Obj, o);
+    }
+    return { ...l, reviews, ...(Object.keys(years).length ? { years } : {}) };
   },
 };
 
