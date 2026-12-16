@@ -7,7 +7,7 @@ import {
   previewImport, shiftMonth, suggestCategory, toTxns, writingSpend, yearTrend, type HandDraft, type ImportPlan, type Layout, type TrendMonth,
 } from './logic';
 import { useMoney } from './store';
-import { CATEGORIES, CAT_OF, type CatKey, type Txn } from './types';
+import { CATEGORIES, catOf, type CatKey, type Txn } from './types';
 import '../../styles/cabin.css';
 import '../../styles/money.css';
 
@@ -26,7 +26,7 @@ export default function MoneyPage() {
       <section className="hero mny-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">The Homestead · The Ledger House</div>
-          <h1 className="hero-title">The<br /><em>Strongbox.</em></h1>
+          <h1 className="hero-title">The{' '}<br /><em>Strongbox.</em></h1>
           <p className="hero-line">What came in, what went out, and what the writing life costs — read straight from your bank statements. Nothing leaves this device.</p>
         </div>
         <div className="mny-hero-coin" aria-hidden>
@@ -117,7 +117,7 @@ export function MoneyPanel({ startIndex = 0 }: { startIndex?: number }) {
           {cats.length === 0 ? <p className="dim mny-none">No spending recorded this month.</p> : (
             <ul className="mny-cats">
               {cats.map((c, i) => {
-                const k = CAT_OF[c.cat];
+                const k = catOf(c.cat);
                 return (
                   <li key={c.cat}>
                     <button className={`mny-cat${cat === c.cat ? ' on' : ''}`} style={{ '--cc': k.color, '--w': `${(c.cents / cats[0].cents) * 100}%`, '--j': i } as CSSProperties}
@@ -247,7 +247,7 @@ function WritingCallout({ year, w, onShow, style }: { year: number; w: ReturnTyp
 }
 
 function TxnRow({ t, onOpen }: { t: Txn; onOpen: () => void }) {
-  const k = CAT_OF[t.category];
+  const k = catOf(t.category);
   const byHand = isHand(t);
   const [sure, setSure] = useState(false);
   useEffect(() => { if (!sure) return; const id = setTimeout(() => setSure(false), 3500); return () => clearTimeout(id); }, [sure]);
@@ -278,7 +278,7 @@ function Recategorize({ t, onClose }: { t: Txn; onClose: () => void }) {
   };
   return (
     <dialog ref={ref} className="sheet mny-sheet" onClose={onClose} aria-labelledby="mny-rc-t">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>Category</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>Category</div>
       <h2 id="mny-rc-t" className="sheet-title mny-rc-title">{t.desc}</h2>
       <p className="sheet-src mono">{t.date} · {fmtMoney(t.cents, { cents: true, sign: true })}</p>
       <div className="mny-pick" role="radiogroup" aria-label="Category">
@@ -290,7 +290,7 @@ function Recategorize({ t, onClose }: { t: Txn; onClose: () => void }) {
       </div>
       <label className="mny-always">
         <input type="checkbox" checked={always} onChange={(e) => setAlways(e.target.checked)} />
-        <span>Always categorize <input className="mny-phrase" value={phrase} onChange={(e) => { setPhrase(e.target.value); setAlways(true); }} aria-label="Merchant phrase" /> as <b>{CAT_OF[pick].label}</b></span>
+        <span>Always categorize <input className="mny-phrase" value={phrase} onChange={(e) => { setPhrase(e.target.value); setAlways(true); }} aria-label="Merchant phrase" /> as <b>{catOf(pick).label}</b></span>
       </label>
       {always && <p className="mono faint mny-fine">Applies to every line containing “{phrase.trim() || '…'}” that you haven’t set by hand, now and on future imports.</p>}
       <div className="sheet-actions">
@@ -354,7 +354,7 @@ function HandSheet({ t, onClose }: { t?: Txn; onClose: () => void }) {
         <p className="mny-pick-l mono">
           Category {picked === null
             ? <span className="mny-auto">✦ sorted as you type</span>
-            : <button type="button" className="mny-auto-back" onClick={() => setPicked(null)}>let the house choose ({CAT_OF[auto].label})</button>}
+            : <button type="button" className="mny-auto-back" onClick={() => setPicked(null)}>let the house choose ({catOf(auto).label})</button>}
         </p>
         <div className="mny-pick" role="radiogroup" aria-label="Category">
           {CATEGORIES.map((c) => (
@@ -388,8 +388,8 @@ function Rules() {
       {show && (
         <ul>
           {rules.map((r) => (
-            <li key={r.id} style={{ '--cc': CAT_OF[r.category].color } as CSSProperties}>
-              <span className="mono">“{r.match}”</span><span className="faint">→</span><span className="mny-tag static"><i aria-hidden />{CAT_OF[r.category].label}</span>
+            <li key={r.id} style={{ '--cc': catOf(r.category).color } as CSSProperties}>
+              <span className="mono">“{r.match}”</span><span className="faint">→</span><span className="mny-tag static"><i aria-hidden />{catOf(r.category).label}</span>
               <button className="mny-del" aria-label={`Remove rule ${r.match}`} onClick={() => useMoney.getState().removeRule(r.id)}>×</button>
             </li>
           ))}
@@ -443,7 +443,7 @@ function ImportMoney({ primary }: { primary?: boolean }) {
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void read(f); }} />
       {file && (
         <dialog ref={ref} className="sheet mny-sheet" onClose={() => setFile(null)} aria-labelledby="mny-imp-t">
-          <div className="page-eyebrow" style={{ fontSize: 10.5 }}>Import</div>
+          <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>Import</div>
           <h2 id="mny-imp-t" className="sheet-title">{done !== null ? 'In the strongbox.' : 'Bring a statement in'}</h2>
           <p className="sheet-src mono">{file.name}</p>
           {parsed && !parsed.ok ? (
@@ -470,10 +470,10 @@ function ImportMoney({ primary }: { primary?: boolean }) {
               {plan.add.length > 0 && (
                 <ul className="mny-imp">
                   {plan.add.slice(0, 12).map((t) => (
-                    <li key={t.id} style={{ '--cc': CAT_OF[t.category].color } as CSSProperties}>
+                    <li key={t.id} style={{ '--cc': catOf(t.category).color } as CSSProperties}>
                       <span className="mono faint">{shortDate(t.date)}</span>
                       <span className="mny-imp-d">{t.desc}</span>
-                      <span className="mny-tag static"><i aria-hidden />{CAT_OF[t.category].label}</span>
+                      <span className="mny-tag static"><i aria-hidden />{catOf(t.category).label}</span>
                       <span className={`mono ${t.cents > 0 ? 'g-good' : ''}`}>{fmtMoney(t.cents, { cents: true, sign: true })}</span>
                     </li>
                   ))}

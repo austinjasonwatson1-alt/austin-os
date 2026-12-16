@@ -16,6 +16,7 @@ import { useLifeInput } from '../life/useLifeInput';
 import { morningBrief } from './brief';
 import { closeNudge } from '../review/logic';
 import { useReview } from '../review/store';
+import { saveBackupCopy, useHealth } from '../../shell/DataSafety';
 import { AreaMark, Lantern } from './parts';
 
 /** The top of The Day: what today asks of each part of life, the calendar, and the whole-life streak. */
@@ -27,6 +28,7 @@ export function MorningBrief({ today }: { today: string }) {
   const forge = AREA_STORES.forge();
   const feeds = useFeeds();
   const rv = useReview();
+  const { h: safety } = useHealth();
   useEffect(() => { void feeds.load(); void rv.load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const moves = movesOn(office.days, today);
@@ -67,6 +69,7 @@ export function MorningBrief({ today }: { today: string }) {
         </ul>
         <div className="brief-acts">
           <button className="qlamp" onClick={() => go('/cabin/timer')}><span aria-hidden>◉</span> Lamp mode</button>
+          {safety.action === 'save' && <button className={`btn sm brief-save ${safety.level}`} onClick={() => void saveBackupCopy()} title={safety.title}><span aria-hidden>⇩</span> Save a backup copy</button>}
           {rv.loaded && closeNudge(today, rv.years) !== null && <button className="btn sm brief-close" onClick={() => go('/year')}><span aria-hidden>✦</span> Close {closeNudge(today, rv.years)}</button>}
           {desk && <a className="btn sm" href={desk} target="_blank" rel="noopener noreferrer">Open the Recruiter Desk ↗</a>}
         </div>
@@ -77,7 +80,7 @@ export function MorningBrief({ today }: { today: string }) {
         <span className="mono brief-k">No zero days</span>
         <b className="brief-n">{ready ? <CountUp value={streak.current} /> : '—'}</b>
         <span className="mono faint">{streak.current === 1 ? 'day' : 'days'} in a row · best {streak.best}</span>
-        <div className="brief-marks" aria-label={`Tended today: ${streak.today.length ? streak.today.map((t) => LIFE_AREAS.find((a) => a.id === t)!.name).join(', ') : 'nothing yet'}`}>
+        <div className="brief-marks" role="img" aria-label={`Tended today: ${streak.today.length ? streak.today.map((t) => LIFE_AREAS.find((a) => a.id === t)!.name).join(', ') : 'nothing yet'}`}>
           {LIFE_AREAS.map((a) => <span key={a.id} className={streak.today.includes(a.id) ? 'on' : ''}><AreaMark area={a.id} size="sm" /></span>)}
         </div>
         <span className="mono faint brief-hint">{streak.today.length ? 'Today already counts.' : 'Any part of life keeps it going.'}</span>

@@ -175,12 +175,29 @@ CSV files open in Excel, Numbers or Google Sheets. Markdown (.md) files are plai
 
 /* ---------------- backup health ---------------- */
 
-export interface BackupHealth { level: 'ok' | 'warn' | 'bad'; title: string; detail: string; action: 'none' | 'choose' | 'reconnect' | 'drill' | 'export' }
+export interface BackupHealth { level: 'ok' | 'warn' | 'bad'; title: string; detail: string; action: 'none' | 'choose' | 'reconnect' | 'drill' | 'export' | 'save' }
 
 /** How safe the data is right now, in one line, and the one thing to do about it. */
-export function backupHealth(x: { fileName: string | null; permission: string | null; lastWriteAt: string | null; lastDrill: string | null; now: number }): BackupHealth {
-  const days = (iso: string | null) => (iso ? Math.floor((x.now - Date.parse(iso)) / 86_400_000) : null);
-  if (!x.fileName) return { level: 'bad', title: 'No automatic backup yet', detail: 'Everything lives only in this browser. Pick a backup file once (iCloud Drive is ideal) and every change is copied there.', action: 'choose' };
+export function backupHealth(x: {
+  fileName: string | null; permission: string | null; lastWriteAt: string | null; lastDrill: string | null; now: number;
+  /** Can this browser keep a backup file up to date by itself (Chrome/Edge on a computer)? */
+  supported?: boolean;
+  /** The last time a copy was saved by hand (share sheet or download). */
+  lastCopy?: string | null;
+  /** The last time the encrypted cloud vault took a copy. */
+  lastCloud?: string | null;
+}): BackupHealth {
+  const days = (iso: string | null | undefined) => (iso ? Math.floor((x.now - Date.parse(iso)) / 86_400_000) : null);
+  const ago = (n: number) => (n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`);
+  const copy = days(x.lastCopy), cloud = days(x.lastCloud);
+  if (!x.fileName) {
+    // No file kept in step: a cloud vault or a recent saved copy is what keeps things safe.
+    if (cloud !== null && cloud <= 2) return { level: 'ok', title: 'Kept in your cloud vault', detail: `An encrypted copy was taken ${ago(cloud)}${copy !== null ? `; you last saved a copy ${ago(copy)}` : ''}.`, action: 'none' };
+    if (copy !== null && copy <= 7) return { level: 'ok', title: 'A copy is saved', detail: `You saved a copy ${ago(copy)}. Save one each week (iCloud Drive keeps it off this device).`, action: 'none' };
+    if (copy !== null && copy <= 21) return { level: 'warn', title: `Last copy saved ${copy} days ago`, detail: 'Save a fresh copy: it takes a tap, and iCloud Drive keeps it safe if this browser is cleared.', action: 'save' };
+    const where = x.supported === false ? 'Save a copy to iCloud Drive (one tap), or turn on cloud sync.' : 'Pick a backup file once (iCloud Drive is ideal) and every change is copied there, or save a copy now.';
+    return { level: 'bad', title: copy === null ? 'No backup outside this browser yet' : `Last copy saved ${copy} days ago`, detail: `Everything lives only in this browser. ${where}`, action: x.supported === false ? 'save' : 'choose' };
+  }
   if (x.permission !== 'granted') return { level: 'warn', title: 'The backup needs a tap', detail: `The browser paused writing to ${x.fileName}. One tap lets it keep going.`, action: 'reconnect' };
   const quiet = days(x.lastWriteAt);
   if (quiet === null || quiet >= 7) return { level: 'warn', title: quiet === null ? 'The backup hasn’t been written yet' : `The backup has been quiet for ${quiet} days`, detail: 'Nothing has been copied to the backup file lately. Open it once, or check the file is still where it was.', action: 'reconnect' };

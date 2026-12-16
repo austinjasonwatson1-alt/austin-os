@@ -32,7 +32,7 @@ export default function LoungePage() {
       <section className="hero lounge-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">Writer's Cabin · The Lounge</div>
-          <h1 className="hero-title">The Writing<br /><em>Lounge.</em></h1>
+          <h1 className="hero-title">The Writing{' '}<br /><em>Lounge.</em></h1>
           <p className="hero-line">Every minute at the desk turns into points. Spend them on real things, then mark them bought.</p>
           <div className="wallet-chips mono">
             <span><b>+{fmtPts(w.today)}</b> today</span>

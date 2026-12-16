@@ -8,6 +8,7 @@ import { useShelf } from '../shelf/store';
 import { closeSteps, goalsFor, yearNotes, type YearReview } from './logic';
 import { useReview } from './store';
 import type { YearClose } from './types';
+import { askConfirm } from '../../shell/Confirm';
 
 const LOOKED = (y: number) => `austin.looked.${y}`;
 const looked = (y: number) => { try { return localStorage.getItem(LOOKED(y)) === '1'; } catch { return false; } };
@@ -129,7 +130,7 @@ function YearLetter({ year, c, notes }: { year: number; c: YearClose; notes: str
       ) : c.letter?.text ? (
         <>
           <div className="cy-letter"><Reply text={c.letter.text} /></div>
-          {keeper.enabled && <button className="btn ghost sm" onClick={() => { if (confirm('Write a new letter? This one will be replaced.')) void write(); }}>Write it again</button>}
+          {keeper.enabled && <button className="btn ghost sm" onClick={async () => { if (await askConfirm('Write a new letter?\n\nThis one will be replaced.', { yes: 'Write it again' })) void write(); }}>Write it again</button>}
         </>
       ) : keeper.enabled ? (
         <>

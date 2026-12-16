@@ -1,5 +1,5 @@
 /* The whole ledger: the parts of the original night-desk ledger, in the cabin's palette. */
-.lw-k { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--bone-dim); }
+.lw-k { font-size: max(10.5px, var(--min-label)); letter-spacing: .2em; text-transform: uppercase; color: var(--bone-dim); }
 .lw-session { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 26px; align-items: center; margin-bottom: 16px;
   background: linear-gradient(120deg, rgba(26, 31, 40, .9), rgba(21, 26, 34, .9) 60%, rgba(27, 26, 23, .9)); border-color: rgba(232, 168, 75, .25); }
 .lw-h { margin: 4px 0 2px; font-family: var(--display); font-size: 26px; }
@@ -31,14 +31,14 @@
 .lw-wk.now i { box-shadow: 0 0 0 1.5px var(--lamp), 0 0 10px rgba(232, 168, 75, .5); opacity: 1; }
 .lw-notes { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
 .lw-notes p { margin: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; font-size: 13.5px; }
-.lw-notes .mono { font-size: 10.5px; color: var(--lamp); letter-spacing: .06em; padding-top: 2px; }
+.lw-notes .mono { font-size: max(10.5px, var(--min-label)); color: var(--lamp); letter-spacing: .06em; padding-top: 2px; }
 
 .lw-bars { display: flex; align-items: flex-end; gap: 8px; height: 190px; padding-top: 8px; }
 .lw-bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
 .lw-bar i { width: 100%; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, #ffd88a, var(--lamp) 45%, #b8701f); opacity: .7; transition: height .6s cubic-bezier(.2, .8, .2, 1); }
 .lw-bar.best i { opacity: 1; box-shadow: 0 0 16px rgba(232, 168, 75, .45); }
 .lw-bar.future i { background: rgba(233, 228, 216, .05); }
-.lw-v, .lw-l { font-size: 10px; color: var(--bone-dim); white-space: nowrap; }
+.lw-v, .lw-l { font-size: max(10px, var(--min-label)); color: var(--bone-dim); white-space: nowrap; }
 .lw-bar.best .lw-v { color: var(--lamp); }
 .lw-roll { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
 .lw-roll svg { display: block; width: 100%; height: 170px; }
@@ -46,7 +46,7 @@
 .lw-line { fill: none; stroke: var(--elite, #6fb3f2); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .lw-ref { stroke-width: 1; stroke-dasharray: 4 6; vector-effect: non-scaling-stroke; opacity: .45; }
 .lw-ref.elite { stroke: var(--elite, #6fb3f2); } .lw-ref.good { stroke: var(--good, #4fbf87); } .lw-ref.warn { stroke: var(--warn, #e0a426); }
-.lw-rlabels { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--bone-faint); letter-spacing: .08em; margin-top: 4px; }
+.lw-rlabels { display: flex; justify-content: space-between; font-size: max(9.5px, var(--min-label)); color: var(--bone-faint); letter-spacing: .08em; margin-top: 4px; }
 
 .lw-cattot { display: grid; gap: 10px; }
 .lw-cr { display: grid; grid-template-columns: 110px minmax(0, 1fr) 110px; gap: 12px; align-items: center; }
@@ -58,7 +58,7 @@
 .lw-month { padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line-strong); background: rgba(5, 7, 12, .6); color: var(--bone); font-family: var(--mono); font-size: 12px; color-scheme: dark; }
 .lw-tablewrap { overflow-x: auto; }
 .lw-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
-.lw-table th { text-align: right; font-weight: 500; color: var(--bone-dim); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; padding: 8px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.lw-table th { text-align: right; font-weight: 500; color: var(--bone-dim); font-size: max(9.5px, var(--min-label)); letter-spacing: .12em; text-transform: uppercase; padding: 8px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .lw-table td { padding: 6px 7px; text-align: right; border-bottom: 1px solid rgba(233, 228, 216, .04); color: var(--bone-dim); }
 .lw-table th:first-child, .lw-table td:first-child { text-align: left; white-space: nowrap; }
 .lw-table tbody tr { cursor: pointer; }
@@ -75,7 +75,7 @@
 }
 @media (max-width: 600px) {
   .lw-cr { grid-template-columns: 80px minmax(0, 1fr) 80px; gap: 8px; }
-  .lw-bars { gap: 4px; } .lw-v { font-size: 8.5px; }
+  .lw-bars { gap: 4px; } .lw-v { font-size: max(8.5px, var(--min-label)); }
   .lw-notecol { max-width: 160px; }
 }
 @media (prefers-reduced-motion: reduce) { .lw-dot { animation: none; } .lw-bar i, .lw-wk i, .lw-pace i { transition: none; } }
@@ -86,3 +86,11 @@
 }
 
 .lw-words { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--bone-dim); } .lw-words b { color: var(--bone); font-size: 15px; }
+.months-more { margin-top: 12px; }
+/* Phone: the log fits the screen: tighter cells, and the note column steps aside (tap a row to read the day). */
+@media (max-width: 600px) {
+  .lw-table { font-size: 11.5px; }
+  .lw-table th, .lw-table td { padding: 6px 4px; }
+  .lw-table th { letter-spacing: .04em; }
+  .lw-table .lw-notecol { display: none; }
+}

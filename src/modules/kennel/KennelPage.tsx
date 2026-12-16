@@ -54,7 +54,7 @@ export default function KennelPage() {
       <section className="hero kennel-hero rise" style={rise(0)} ref={heroRef}>
         <div className="hero-copy">
           <div className="page-eyebrow">The Homestead · The Kennel</div>
-          <h1 className="hero-title">The<br /><em>Kennel.</em></h1>
+          <h1 className="hero-title">The{' '}<br /><em>Kennel.</em></h1>
           <p className="hero-line">Cooper and Shadow: their walks, their shots, their weight, and the small stolen-pancake moments worth keeping.</p>
           <div className="kn-log" aria-label="Log a walk for today">
             <div className="seg kn-who-seg" role="radiogroup" aria-label="Who went">

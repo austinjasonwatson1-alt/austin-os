@@ -21,6 +21,8 @@ export default function CompassPage() {
   const [monday, setMonday] = useState(mondayOf(today));
   const now = useMemo(() => balanceWeek(input, monday, life.targets, today), [input, monday, life.targets, today]);
   const prev = useMemo(() => balanceWeek(input, addDays(monday, -7), life.targets), [input, monday, life.targets]);
+  // The arrows set a running week against the same days of last week, so a Tuesday isn't "down" on a whole week.
+  const prevSoFar = useMemo(() => balanceWeek(input, addDays(monday, -7), life.targets, addDays(today, -7)), [input, monday, life.targets, today]);
   const found = useMemo(() => insights(input, today, 120, sprints ?? []), [input, today, sprints]);
   const [editing, setEditing] = useState(false);
   if (!ready) return null;
@@ -56,7 +58,7 @@ export default function CompassPage() {
         <div className="la-grid">
           {now.map((s) => {
             const a = LIFE_AREAS.find((l) => l.id === s.area)!;
-            const p = prev.find((x) => x.area === s.area)!;
+            const p = prevSoFar.find((x) => x.area === s.area)!;
             return (
               <div key={s.area} className="la" style={{ '--c': a.color } as CSSProperties}>
                 <button className="la-h" onClick={() => go(a.path)}><span className="la-g" aria-hidden>{a.glyph}</span><b>{a.name}</b><span className="mono faint">{a.place}</span></button>

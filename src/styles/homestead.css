@@ -426,11 +426,11 @@
 .area-cabin-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 14px; }
 .lamp-sm .lamp { width: 210px; }
 .lamp-sm .lamp-mins { font-size: 44px; }
-.lamp-sm .lamp-grade { font-size: 10px; }
+.lamp-sm .lamp-grade { font-size: max(10px, var(--min-label)); }
 .area-cabin-side { display: grid; gap: 16px; min-width: 0; }
 .area-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
 .area-stats div { padding: 10px 12px; border-radius: 10px; background: rgba(233, 228, 216, 0.03); border: 1px solid var(--line); }
-.area-stats dt { font-family: var(--mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--bone-faint); }
+.area-stats dt { font-family: var(--mono); font-size: max(9.5px, var(--min-label)); letter-spacing: .16em; text-transform: uppercase; color: var(--bone-faint); }
 .area-stats dd { margin: 4px 0 0; font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.1; }
 .area-cabin-side .qlog-add .qmore { display: none; }
 
@@ -469,7 +469,7 @@
   .hs-scene { margin-top: -70px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .hs-scene::-webkit-scrollbar { display: none; }
   .hs-svg { width: 860px; height: 258px; }
-  .hs-swipe { display: block; position: sticky; left: 0; font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--bone-faint); padding: 0 18px 12px; }
+  .hs-swipe { display: block; position: sticky; left: 0; font-family: var(--mono); font-size: max(10px, var(--min-label)); letter-spacing: .16em; text-transform: uppercase; color: var(--bone-faint); padding: 0 18px 12px; }
   .area-stats dd { font-size: 16px; }
   .hs-tag text { font-size: 20px; }
   .hs-areas { grid-template-columns: minmax(0, 1fr); }
@@ -497,7 +497,7 @@
 .home-lower > * { min-width: 0; }
 .sky-facts { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sky-facts li { display: grid; gap: 2px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: rgba(233, 228, 216, .025); }
-.sky-facts span { font-family: var(--mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--bone-faint); }
+.sky-facts span { font-family: var(--mono); font-size: max(9.5px, var(--min-label)); letter-spacing: .16em; text-transform: uppercase; color: var(--bone-faint); }
 .sky-facts b { font-weight: 500; font-size: 13.5px; }
 .sky-toggles { display: grid; gap: 12px; }
 .switch { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; cursor: pointer; }
@@ -523,3 +523,13 @@
   border: 1px solid rgba(232, 168, 75, .45); background: radial-gradient(80% 140% at 0% 50%, rgba(232, 168, 75, .16), transparent 60%), rgba(12, 14, 22, .8); }
 .film-nudge b { font-family: var(--display); font-size: 19px; }
 .fn-play { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #3a2606; background: radial-gradient(circle at 35% 30%, #fff1c8, #e8a84b 60%, #a8721f); box-shadow: 0 0 24px rgba(232, 168, 75, .5); }
+/* ---------- first visit ---------- */
+.start-here { border-color: rgba(232, 168, 75, .3); background: radial-gradient(120% 120% at 0% 0%, rgba(232, 168, 75, .1), transparent 60%), var(--panel); }
+.sh-steps { display: grid; gap: 8px; margin-top: 10px; }
+.sh-step { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(5, 7, 12, .45); color: inherit; transition: border-color .2s, transform .2s; }
+.sh-step:hover { border-color: rgba(232, 168, 75, .45); transform: translateY(-1px); }
+.sh-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: var(--lamp); border: 1px solid rgba(232, 168, 75, .45); }
+.sh-g { font-size: 18px; color: var(--lamp); }
+.sh-t { display: grid; gap: 2px; } .sh-t b { font-family: var(--display); font-size: 17px; } .sh-t .dim { font-size: 13px; line-height: 1.4; }
+.sh-step .go { color: var(--lamp); }
+@media (prefers-reduced-motion: reduce) { .sh-step { transition: none; } }

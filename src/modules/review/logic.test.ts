@@ -148,3 +148,12 @@ describe('the nudge to close the year', () => {
     expect(closeNudge('2027-02-01', {})).toBeNull();
   });
 });
+
+describe('vs last week, mid-week', () => {
+  it('sets a running week against the same days of last week', () => {
+    const days = { '2026-11-09': { writing: 60 }, '2026-11-10': { writing: 60 }, '2026-11-14': { writing: 300 }, '2026-11-16': { writing: 50 }, '2026-11-17': { writing: 50 } };
+    const s = weekSummary({ days, thresholds: { elite: 180, good: 80, warn: 30 }, weekly: { elite: 700, good: 450, warn: 250 }, chapel: {}, manuscripts: [], books: [] }, '2026-11-16', '2026-11-17');
+    expect(s.partial).toBe(true);
+    expect(s.prevMinutes).toBe(120);
+  });
+});

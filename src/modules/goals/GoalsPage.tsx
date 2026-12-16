@@ -41,7 +41,7 @@ export default function GoalsPage() {
       <section className="hero gl-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">The Homestead · Seasons of Life</div>
-          <h1 className="hero-title">Seasons<br /><em>of Life.</em></h1>
+          <h1 className="hero-title">Seasons{' '}<br /><em>of Life.</em></h1>
           <p className="hero-line">Ten years out on the ridge, three in the town below it, this year as the road — and the season you’re standing in, one lantern at a time.</p>
           <div className="gl-hero-act">
             <button className="btn primary" onClick={() => edit({ kind: 'goal' })}>A new goal</button>
@@ -244,7 +244,7 @@ function TheRoad({ goals, milestones, today, onEdit }: { goals: Goal[]; mileston
           return (
             <g key={sp.quarter} className={`gr-qstone${now ? ' now' : ''}${sp.quarter < current ? ' past' : ''}`} transform={`translate(${p.x - p.w - 12 * p.scale} ${p.y})`}>
               <line x1="0" y1="0" x2={p.w * 2 + 24 * p.scale} y2="0" className="gr-qline" />
-              <text x={-6} y={-4} textAnchor="end" style={{ fontSize: 10 + 6 * p.scale }}>{sp.quarter.slice(5)}{now ? ' · now' : ''}</text>
+              <text x={-6} y={-4} textAnchor="end" style={{ fontSize: 'max(10px, var(--min-label))' + 6 * p.scale }}>{sp.quarter.slice(5)}{now ? ' · now' : ''}</text>
             </g>
           );
         })}
@@ -481,7 +481,7 @@ function Sheet({ eyebrow, title, onClose, onSave, ok, onRemove, removeLabel, chi
   const close = () => { ref.current?.close(); onClose(); };
   return (
     <dialog ref={ref} className="sheet gl-sheet" onClose={onClose} aria-label={title}>
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>{eyebrow}</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>{eyebrow}</div>
       <h2 className="sheet-title">{title}</h2>
       <form className="book-fields gl-fields" onSubmit={(e) => { e.preventDefault(); if (ok) { onSave(); close(); } }}>
         {children}

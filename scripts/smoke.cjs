@@ -65,6 +65,15 @@ async function walk(browser, label, ctxOpts, seeded) {
     await p.waitForTimeout(700);
     const blank = await p.evaluate(() => (document.querySelector('#root')?.textContent ?? '').trim().length < 20);
     if (blank) errs.push(`${r}: the page rendered empty`);
+    // Broken numbers or missing values must never reach the screen.
+    const junk = await p.evaluate(() => {
+      const t = document.querySelector('#root')?.innerText ?? '';
+      const m = t.match(/(?:^|[^A-Za-z])(NaN|Invalid Date|undefined|\[object Object\])(?![A-Za-z])/);
+      if (!m) return '';
+      const i = t.indexOf(m[1]);
+      return t.slice(Math.max(0, i - 40), i + 30).replace(/\s+/g, ' ');
+    });
+    if (junk) errs.push(`${r}: broken text on screen: "…${junk}…"`);
     // Layout: nothing may push the page wider than the screen (a phone would scroll sideways).
     const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (over > 1) {

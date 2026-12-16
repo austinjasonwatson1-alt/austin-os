@@ -29,6 +29,8 @@ export const CATEGORIES: Category[] = [
 ];
 
 export const CAT_OF = Object.fromEntries(CATEGORIES.map((c) => [c.k, c])) as Record<CatKey, Category>;
+/** A category by key; an unknown key (an old or synced name) reads as Other, never undefined. */
+export const catOf = (k: string): Category => (CAT_OF as Record<string, Category | undefined>)[k] ?? CAT_OF.other;
 
 export interface Txn {
   /** Derived from the fingerprint, so the same bank line imported on two devices gets the same id. */

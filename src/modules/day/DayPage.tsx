@@ -3,7 +3,7 @@ import { addDays, parseISO, prettyDate } from '../../core/dates';
 import { CountUp, embers, tilt } from '../../shell/fx';
 import { greeting, rise } from '../../shell/lamp';
 import { LIFE_AREAS } from '../life/logic';
-import { AREA, carryOver, closeable, dayScore, daysLabel, entryOf, habitChain, habitsFor, historyStrip, nextState, phase, unusedStarters, type Phase, type StripDay } from './logic';
+import { AREA, carryOver, closeable, dayScore, dayToClose, daysLabel, entryOf, habitChain, habitsFor, historyStrip, nextState, phase, unusedStarters, type Phase, type StripDay } from './logic';
 import { AreaMark, Chain, Lantern, STATE_GLYPH, areaColor, stateTitle, useNow } from './parts';
 import { useDay } from './store';
 import { MorningBrief } from './Brief';
@@ -38,6 +38,9 @@ export default function DayPage() {
   const habits = habitsFor(s.habits, entry, today);
   const doneN = habits.filter((h) => entry.done.includes(h.id)).length;
   const kept = entry.intentions.filter((i) => i.state === 'kept').length;
+  const closeOn = dayToClose(now, s.days);
+  const closeEntry = entryOf(s.days, closeOn);
+  const closeFirst = ph === 'evening' && !closeEntry.closedAt;
   const [t1, t2] = entry.closedAt ? ['The day is', 'sealed.'] : TITLE[ph];
 
   if (!s.loaded) return null;
@@ -46,7 +49,7 @@ export default function DayPage() {
       <section className="hero day-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">The Homestead · The Day</div>
-          <h1 className="hero-title">{t1}<br /><em>{t2}</em></h1>
+          <h1 className="hero-title">{t1}{' '}<br /><em>{t2}</em></h1>
           <p className="hero-line"><span className="day-greet">{greeting(now.getHours())}.</span> {entry.closedAt ? 'Marked, written down, and banked. Rest; tomorrow lights itself.' : LINE[ph]}</p>
           <div className="day-date mono">{prettyDate(today)}</div>
         </div>
@@ -62,13 +65,15 @@ export default function DayPage() {
         </div>
       </section>
 
+      {/* In the evening the close leads; after midnight it closes the day just gone. */}
+      {closeFirst && <EveningClose day={closeOn} entry={closeEntry} prominent late={closeOn !== today} />}
       <MorningBrief today={today} />
 
       <div className="day-grid">
         <Intentions day={today} entry={entry} ph={ph} />
         <HabitsToday day={today} entry={entry} habits={habits} />
       </div>
-      <EveningClose day={today} entry={entry} prominent={ph === 'evening'} />
+      {!closeFirst && <EveningClose day={today} entry={entry} prominent={false} />}
       <History today={today} />
       <HabitManager today={today} />
     </div>
@@ -195,7 +200,7 @@ function HabitRow({ h, day, done, days }: { h: Habit; day: string; done: boolean
 
 /* ---------------- the evening close ---------------- */
 
-function EveningClose({ day, entry, prominent }: { day: string; entry: DayEntry; prominent: boolean }) {
+function EveningClose({ day, entry, prominent, late }: { day: string; entry: DayEntry; prominent: boolean; late?: boolean }) {
   const seal = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLElement>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -241,8 +246,8 @@ function EveningClose({ day, entry, prominent }: { day: string; entry: DayEntry;
   return (
     <section ref={box} className={`panel eclose rise${prominent ? ' prominent' : ''}`} style={rise(3)}>
       <div className="panel-h">
-        <p className="panel-t">The evening close</p>
-        <span className="mono faint">{prominent ? 'Bank the fire' : 'Available any time'}</span>
+        <p className="panel-t">{late ? `Closing ${parseISO(day).toLocaleDateString(undefined, { weekday: 'long' })}` : 'The evening close'}</p>
+        <span className="mono faint">{late ? 'The day just gone' : prominent ? 'Bank the fire' : 'Available any time'}</span>
       </div>
       {entry.intentions.length > 0 && (
         <ul className="ec-list">
@@ -326,7 +331,7 @@ function DaySheet({ day, onClose }: { day: string; onClose: () => void }) {
   const done = e.done.map((id) => habits.find((h) => h.id === id)).filter((h): h is Habit => Boolean(h));
   return (
     <dialog ref={ref} className="sheet day-sheet" onClose={onClose} aria-labelledby="day-sheet-t">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>{e.closedAt ? `Sealed at ${clock(e.closedAt)}` : 'Read back'}</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>{e.closedAt ? `Sealed at ${clock(e.closedAt)}` : 'Read back'}</div>
       <h2 id="day-sheet-t" className="sheet-title">{prettyDate(day)}</h2>
       <p className="sheet-src mono">{score === null ? 'No intentions set' : `${Math.round(score * 100)}% of intentions kept`} · {done.length} habit{done.length === 1 ? '' : 's'} done</p>
       {e.intentions.length > 0 && (
@@ -432,7 +437,7 @@ function HabitSheet({ habit, onClose }: { habit: Habit | null; onClose: () => vo
   const toggleDay = (d: number) => setWd((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]));
   return (
     <dialog ref={ref} className="sheet habit-sheet" onClose={onClose} aria-labelledby="habit-t">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>{habit ? 'A lantern on the line' : 'Hang a new lantern'}</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>{habit ? 'A lantern on the line' : 'Hang a new lantern'}</div>
       <form onSubmit={(e) => { e.preventDefault(); save(); }} className="hs-form">
         <label className="field"><span>Habit</span><input id="habit-t" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} autoFocus={!habit} placeholder="Scripture reading" /></label>
         <div className="field">

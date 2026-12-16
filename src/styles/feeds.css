@@ -12,14 +12,14 @@
 .tc-lamp { flex: none; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #fff1c8, #e8a84b 60%, transparent 70%); box-shadow: 0 0 16px #e8a84b; }
 .health-panel { margin-bottom: 16px; }
 .hp-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; }
-.hp-l { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone-faint); }
+.hp-l { font-size: max(10px, var(--min-label)); letter-spacing: .14em; text-transform: uppercase; color: var(--bone-faint); }
 .hp-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 96px; margin-top: 8px; align-items: end; }
 .hp-bars div { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 4px; }
 .hp-bars i { align-self: end; min-height: 3px; border-radius: 4px 4px 2px 2px; background: rgba(224, 122, 63, .45); }
 .hp-bars i.met { background: linear-gradient(180deg, #ffb27a, #e07a3f); box-shadow: 0 0 10px rgba(224, 122, 63, .4); }
-.hp-bars .mono { font-size: 9px; text-align: center; color: var(--bone-faint); }
+.hp-bars .mono { font-size: max(9px, var(--min-label)); text-align: center; color: var(--bone-faint); }
 .hp-nums { display: grid; gap: 10px; }
-.hp-nums div { display: grid; } .hp-nums b { font-family: var(--display); font-size: 28px; line-height: 1; } .hp-nums .mono { font-size: 9.5px; color: var(--bone-faint); letter-spacing: .1em; text-transform: uppercase; }
+.hp-nums div { display: grid; } .hp-nums b { font-family: var(--display); font-size: 28px; line-height: 1; } .hp-nums .mono { font-size: max(9.5px, var(--min-label)); color: var(--bone-faint); letter-spacing: .1em; text-transform: uppercase; }
 .fs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 12px; }
 .fs-h { margin: 0 0 4px; font-family: var(--display); font-size: 17px; }
 .fs-code { display: block; margin: 8px 0; padding: 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(5, 7, 12, .7); font-size: 11px; word-break: break-all; color: var(--bone-dim); }

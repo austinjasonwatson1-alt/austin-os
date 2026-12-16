@@ -59,7 +59,7 @@ export default function ReviewPage() {
       <section className="hero review-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">The weekly review · {short(s.monday)} – {short(s.sunday)}</div>
-          <h1 className="hero-title">The week,<br /><em>looked back on.</em></h1>
+          <h1 className="hero-title">The week,{' '}<br /><em>looked back on.</em></h1>
           <p className="hero-line">
             {s.minutes === 0 ? 'A quiet week at the desk. That happens. What will next week look like?' : `${fmtMins(s.minutes)} toward the book across ${s.logged} day${s.logged === 1 ? '' : 's'}${s.best ? `, best on ${dayName(s.best.date)}` : ''}.`}
           </p>
@@ -72,7 +72,7 @@ export default function ReviewPage() {
         <div className="wk-grade" style={{ '--g': GRADE_VAR[s.grade] } as CSSProperties}>
           <span className="big"><CountUp value={s.minutes} format={fmtMins} /></span>
           <span className="wk-grade-l mono">{s.minutes ? `${GRADE_LABEL[s.grade]} week` : 'no minutes'}</span>
-          {pct !== null && <span className={pct >= 0 ? 'wk-vs up mono' : 'wk-vs down mono'}>{pct >= 0 ? '▲' : '▼'} {Math.abs(pct)}% vs last week</span>}
+          {pct !== null && <span className={pct >= 0 ? 'wk-vs up mono' : 'wk-vs down mono'}>{pct >= 0 ? '▲' : '▼'} {Math.abs(pct)}% vs {s.partial ? 'this point last week' : 'last week'}</span>}
         </div>
       </section>
 

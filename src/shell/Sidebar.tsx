@@ -107,8 +107,25 @@ export function Sidebar() {
       </div>
       {item({ path: '/settings', glyph: '⚙', name: 'Settings' })}
       <div className="rail-foot"><AppStatus /><AutoBackupFoot /></div>
+      <PhoneDock room={room} onRooms={() => setMap(true)} />
       {map && createPortal(<RoomMap groups={groups} current={room} onClose={() => setMap(false)} />, document.body)}
     </nav>
+  );
+}
+
+/** The phone's way around: a bar at the bottom, in reach of a thumb, with one big button to log or capture anything. */
+function PhoneDock({ room, onRooms }: { room: string | null; onRooms: () => void }) {
+  const tab = (path: string, glyph: string, name: string) => (
+    <button className="dock-b" aria-current={room === path ? 'page' : undefined} onClick={() => go(path)}><span className="dock-g" aria-hidden>{glyph}</span><span>{name}</span></button>
+  );
+  return (
+    <div className="dock" role="navigation" aria-label="Quick">
+      {tab('/home', '◈', 'Home')}
+      {tab('/day', '☼', 'The Day')}
+      <button className="dock-b dock-plus" onClick={openPalette} aria-label="Log or capture: time, an idea, a scene, a walk"><span className="dock-g" aria-hidden>＋</span><span>Log</span></button>
+      {tab('/keeper', '♨', 'Keeper')}
+      <button className="dock-b" onClick={onRooms} aria-haspopup="dialog"><span className="dock-g" aria-hidden>☷</span><span>Rooms</span></button>
+    </div>
   );
 }
 

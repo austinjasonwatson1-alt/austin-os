@@ -131,6 +131,18 @@ export function closeable(e: DayEntry): boolean {
 
 export type Phase = 'morning' | 'day' | 'evening';
 
+/**
+ * Which day "Close the day" seals. Between midnight and 4 AM it is the day just gone,
+ * unless that one is already sealed or was never touched, so a late night closes the right day.
+ */
+export function dayToClose(now: Date, days: Record<string, DayEntry> | undefined): string {
+  const today = iso(now);
+  if (now.getHours() >= 4) return today;
+  const y = addDays(today, -1);
+  const e = entryOf(days, y);
+  return e.closedAt || isEmptyEntry(e) ? today : y;
+}
+
 /** Morning 5:00–11:59, evening from 19:00 (and the small hours), day in between. */
 export function phase(now: Date): Phase {
   const h = now.getHours();

@@ -22,7 +22,7 @@ export function ProjectsTally() {
     <div className="area-today pj-tally">
       <span className="big">{items.length || '—'}</span>
       <span className="mono">projects built</span>
-      <span className="mono faint">{n('shipped')} shipped · {n('building')} in the works · {n('idea')} ideas</span>
+      <span className="mono faint">{n('shipped')} shipped · {n('building')} in the works · {n('idea')} idea{n('idea') === 1 ? '' : 's'}</span>
     </div>
   );
 }
@@ -89,7 +89,7 @@ function ProjectSheet({ item, onClose }: { item: AreaItem | null; onClose: () =>
   };
   return (
     <dialog ref={ref} className="sheet" onClose={onClose} aria-labelledby="pj-t">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>The Observatory</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>The Observatory</div>
       <h2 id="pj-t" className="sheet-title">{item ? item.text : 'A project'}</h2>
       <label className="field"><span>Name</span><input value={v.text} onChange={(e) => setV({ ...v, text: e.target.value })} autoFocus={!item} placeholder="Road to the NFL" /></label>
       <label className="field"><span>What it is</span><input value={v.body} onChange={(e) => setV({ ...v, body: e.target.value })} placeholder="A kicker career game, built with Claude" /></label>
@@ -115,7 +115,7 @@ function PasteSheet({ existing, onClose }: { existing: AreaItem[]; onClose: () =
   const plan = previewProjects(existing, parseProjectList(text));
   return (
     <dialog ref={ref} className="sheet" onClose={onClose} aria-labelledby="pp-t">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>The Observatory · import</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>The Observatory · import</div>
       <h2 id="pp-t" className="sheet-title">{done === null ? 'Paste your projects' : 'On the workbench.'}</h2>
       {done === null ? (
         <>

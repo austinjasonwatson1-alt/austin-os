@@ -156,7 +156,7 @@ function RestoreDialog({ source, onClose }: { source: Source; onClose: () => voi
 
   return (
     <dialog ref={ref} className="sheet" onClose={onClose} aria-labelledby="restore-title">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>Restore from backup</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>Restore from backup</div>
       <h2 id="restore-title" className="sheet-title">{state === 'done' ? 'Restored.' : 'Bring it all back'}</h2>
       <p className="sheet-src mono">{source.name}{ok ? ` · saved ${when(ok.exportedAt)}` : ''}</p>
 

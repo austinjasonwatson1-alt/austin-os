@@ -11,7 +11,6 @@ import { Constellations } from './Constellations';
 import { RoadMap } from '../modules/pub/RoadMap';
 import { QueryReady } from '../modules/pub/QueryReady';
 import { WeekSky } from './WeekSky';
-import { RoomSound } from './RoomSound';
 import { CountUp, tilt } from './fx';
 import '../styles/cabin.css';
 
@@ -34,9 +33,8 @@ export default function CabinHome() {
       <section className="hero rise" style={rise(0)} data-grade={g}>
         <div className="hero-copy">
           <div className="page-eyebrow">Writer's Cabin · {date} <span className="hero-time">· {time}</span></div>
-          <h1 className="hero-title">The Writer's<br /><em>Cabin.</em></h1>
+          <h1 className="hero-title">The Writer's{' '}<br /><em>Cabin.</em></h1>
           <p className="hero-line">{loaded ? lampLine(mins, thresholds, streak) : 'Lighting the lamp…'}</p>
-          <div style={{ marginBottom: 14 }}><RoomSound kind="fire" label="the cabin fire" /></div>
           <QuickLog today={today} />
         </div>
         <Lamp mins={mins} grade={g} loaded={loaded} />
@@ -137,6 +135,8 @@ function Tide({ today }: { today: string }) {
           {weeks.map((w, i) => {
             const d = parseISO(w.monday);
             const first = i === 0 || d.getMonth() !== parseISO(weeks[i - 1].monday).getMonth();
+            // The opening month only gets a label if the next one doesn't start right beside it.
+            if (i === 0 && weeks.slice(1, 3).some((x) => parseISO(x.monday).getMonth() !== d.getMonth())) return null;
             return first ? <text key={w.monday} x={X(i)} y={H - 6} className="tide-month">{MONTHS_SHORT[d.getMonth()]}</text> : null;
           })}
           {hover !== null && <line x1={X(hover)} x2={X(hover)} y1={T} y2={B} className="tide-cross" />}

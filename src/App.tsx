@@ -30,6 +30,7 @@ import { useCloud } from './shell/cloud';
 import { useSky } from './core/skyStore';
 import { Soon } from './shell/Soon';
 import { RoomGuard } from './shell/RoomGuard';
+import { ConfirmHost } from './shell/Confirm';
 import { RoomTabs } from './shell/RoomTabs';
 
 // The Cabin's dashboard is big and not the front door, so it loads as its own chunk. Home stays in
@@ -118,6 +119,7 @@ export default function App() {
       <CommandPalette />
       <Notifier />
       <Soundscape />
+      <ConfirmHost />
       <div className="app">
         <Sidebar />
         <main className="main">

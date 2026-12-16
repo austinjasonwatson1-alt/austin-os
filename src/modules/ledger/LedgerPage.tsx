@@ -15,6 +15,7 @@ import { extractDays, useLedger } from './store';
 import { CATS, type DayMap, type GradeKey, type LedgerData } from './types';
 import type { Snapshot } from '../../core/storage';
 import { timeAgo } from '../../core/autoBackupLogic';
+import { askConfirm } from '../../shell/Confirm';
 
 const gradeVar: Record<GradeKey, string> = {
   zero: 'var(--zero)', bad: 'var(--bad)', warn: 'var(--warn)', good: 'var(--good)', elite: 'var(--elite)',
@@ -39,7 +40,7 @@ export default function LedgerPage() {
       <section className="hero ledger-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">Writer's Cabin · The Ledger</div>
-          <h1 className="hero-title">Hours toward<br /><em>the book.</em></h1>
+          <h1 className="hero-title">Hours toward{' '}<br /><em>the book.</em></h1>
           <p className="hero-line">Every minute you give the dream, counted honestly. No zero days.</p>
         </div>
         <div className="ledger-stats">
@@ -238,7 +239,7 @@ function YearWall({ year, setYear, selected, onPick }: { year: number; setYear: 
       )}
       <div style={{ display: 'flex', gap: 14, marginTop: 12, flexWrap: 'wrap' }} className="mono faint">
         {(['zero', 'bad', 'warn', 'good', 'elite'] as GradeKey[]).map((g) => (
-          <span key={g} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 10.5, letterSpacing: '.1em', textTransform: 'uppercase' }}>
+          <span key={g} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'max(10.5px, var(--min-label))', letterSpacing: '.1em', textTransform: 'uppercase' }}>
             <i style={{ width: 10, height: 10, borderRadius: 2, background: gradeVar[g], display: 'inline-block' }} />
             {GRADE_LABEL[g]}
           </span>
@@ -254,13 +255,14 @@ function MonthsPanel({ year, onPick }: { year: number; onPick: (d: string) => vo
   const { days, thresholds } = useLedger();
   const today = todayISO();
   const rows = MONTHS_LONG.map((name, m) => ({ name, m, st: monthStats(days, year, m, today, thresholds) })).filter((r) => r.st.elapsed > 0).reverse();
+  const [all, setAll] = useState(false);
 
   return (
     <section>
       <div className="lounge-h"><h2 className="section-h">Months · {year}</h2></div>
       {rows.length === 0 && <p className="dim">Nothing logged for {year} yet.</p>}
       <div className="months">
-        {rows.map(({ name, m, st }) => {
+        {rows.slice(0, all ? rows.length : 3).map(({ name, m, st }) => {
           const lab = monthLabel(st, thresholds);
           const md = monthDays(days, year, m, today);
           const top = Math.max(thresholds.elite, ...md.map((x) => x ?? 0));
@@ -287,6 +289,11 @@ function MonthsPanel({ year, onPick }: { year: number; onPick: (d: string) => vo
           );
         })}
       </div>
+      {rows.length > 3 && (
+        <button className="btn ghost sm months-more" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'Show the last three months' : `Show all ${rows.length} months`}
+        </button>
+      )}
     </section>
   );
 }
@@ -340,8 +347,8 @@ function DataPanel() {
     setMsg(text);
     setUndo((await snapshots()).find((s) => s.label) ?? null);
   };
-  const undoLast = () => {
-    if (!undo || !window.confirm(`Undo that? The Ledger goes back to how it was just before.`)) return;
+  const undoLast = async () => {
+    if (!undo || !(await askConfirm('Undo that?\n\nThe Ledger goes back to how it was just before.', { yes: 'Undo it' }))) return;
     restore(undo);
     setUndo(null);
     setMsg('Undone. (That undo can itself be undone under Restore points.)');
@@ -372,7 +379,7 @@ function DataPanel() {
       if (!incoming) return setMsg(isCsv ? 'That CSV has no Ledger columns (Date, Writing, Reading…).' : 'No ledger entries found in that file.');
       const p = previewDays(incoming);
       if (p.add + p.update === 0) return setMsg(`Nothing new — all ${p.keep} days are already here.`);
-      if (!window.confirm(`Load this backup?${check}\n\n${p.add} new days\n${p.update} days upgraded (bigger total)\n${p.keep} days kept as they are`)) return;
+      if (!(await askConfirm(`Load this backup?${check}\n\n${p.add} new days\n${p.update} days upgraded (bigger total)\n${p.keep} days kept as they are`, { yes: 'Load it' }))) return;
       applyDays(incoming, `Before import of ${file.name}`);
       void done(`Loaded: ${p.add} added, ${p.update} upgraded, ${p.keep} unchanged.`);
     } catch {
@@ -427,13 +434,13 @@ function RestorePanel() {
   const shown = open ? list : list.slice(0, 3);
   const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-  const doRestore = (s: Snapshot<LedgerData>, effect: ReturnType<typeof compareDays>) => {
+  const doRestore = async (s: Snapshot<LedgerData>, effect: ReturnType<typeof compareDays>) => {
     const parts = [
       effect.gone && `${effect.gone} day${effect.gone === 1 ? '' : 's'} removed`,
       effect.back && `${effect.back} day${effect.back === 1 ? '' : 's'} brought back`,
       effect.changed && `${effect.changed} day${effect.changed === 1 ? '' : 's'} changed`,
     ].filter(Boolean);
-    if (!window.confirm(`Restore the Ledger to ${when(s.at)}${s.label ? ` (“${s.label}”)` : ''}?\n\n${parts.join('\n')}\n\nYour current state is saved as a restore point first, so this can be undone.`)) return;
+    if (!(await askConfirm(`Restore the Ledger to ${when(s.at)}${s.label ? ` (“${s.label}”)` : ''}?\n\n${parts.join('\n')}\n\nYour current state is saved as a restore point first, so this can be undone.`, { yes: 'Restore' }))) return;
     restore(s);
   };
 
@@ -469,7 +476,7 @@ function RestorePanel() {
                   )}
                 </div>
                 {same
-                  ? <span className="mono faint" style={{ fontSize: 10.5, letterSpacing: '.1em', textTransform: 'uppercase' }}>Current</span>
+                  ? <span className="mono faint" style={{ fontSize: 'max(10.5px, var(--min-label))', letterSpacing: '.1em', textTransform: 'uppercase' }}>Current</span>
                   : <button className="btn" onClick={() => doRestore(s, fx)}>Restore</button>}
               </li>
             );

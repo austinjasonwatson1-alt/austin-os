@@ -1,9 +1,11 @@
+import { useHealth } from './DataSafety';
 import { useEffect, useState } from 'react';
 import { useAutoBackup } from '../core/autoBackup';
 import { autoBackupStatus, timeAgo } from '../core/autoBackupLogic';
 import { daysSinceBackup, useBackup } from '../core/backup';
 import { go } from './router';
 import { RestoreButton } from './RestoreBackup';
+import { askConfirm } from './Confirm';
 
 /** Re-render every `ms` so "saved 2m ago" stays honest. */
 function useNow(ms = 30_000) {
@@ -29,15 +31,15 @@ export function AutoBackupPanel() {
   const age = daysSinceBackup(backup.lastBackupAt);
   const manualLine = !backup.loaded ? '' : age === null ? 'You have never backed up.' : `Last backup was ${age === 0 ? 'today' : `${age} day${age === 1 ? '' : 's'} ago`}.`;
 
-  const overwrite = () => {
+  const overwrite = async () => {
     const r = ab.risk;
     const msg = r?.kind === 'shrink'
       ? `${ab.fileName} holds ${r.fileEntries} entries; this browser has ${r.nextEntries}.\n\nOverwriting replaces the file with the smaller copy. This can't be undone.`
       : `${ab.fileName} isn't an Austin OS backup. Overwriting replaces whatever is in it. This can't be undone.`;
-    if (window.confirm(msg)) void ab.overwrite();
+    if (await askConfirm(msg, { yes: 'Overwrite the file', danger: true })) void ab.overwrite();
   };
-  const turnOff = () => {
-    if (window.confirm(`Stop writing to ${ab.fileName}? The file stays where it is.`)) void ab.turnOff();
+  const turnOff = async () => {
+    if (await askConfirm(`Stop writing to ${ab.fileName}?\n\nThe file stays where it is.`, { yes: 'Stop' })) void ab.turnOff();
   };
 
   let body: React.ReactNode;
@@ -129,10 +131,13 @@ export function AutoBackupPanel() {
 /** Compact status for the rail footer; click to get to the full panel on Home. */
 export function AutoBackupFoot() {
   const { ab, status } = useStatus();
-  const text = !ab.supported || !ab.fileName ? 'Auto-backup off · data lives in this browser' : `Auto-backup · ${status.label.toLowerCase()}`;
+  const { h } = useHealth();
+  // Without a file kept in step, say what actually protects the data (a saved copy, the cloud vault), not just "off".
+  const text = ab.fileName ? `Auto-backup · ${status.label.toLowerCase()}` : h.level === 'ok' ? h.title : 'No backup yet · data lives in this browser';
+  const tone = ab.fileName ? status.tone : h.level === 'ok' ? 'ok' : h.level === 'warn' ? 'warn' : 'off';
   return (
-    <button className="foot-status" onClick={() => go('/home')} title={text} aria-label={text}>
-      <span className={`dot ${status.tone}${ab.writing ? ' pulse' : ''}`} />
+    <button className="foot-status" onClick={() => go('/settings')} title={text} aria-label={text}>
+      <span className={`dot ${tone}${ab.writing ? ' pulse' : ''}`} />
       <span className="foot-long">{ab.writing ? 'Auto-backup · saving…' : text}</span>
     </button>
   );

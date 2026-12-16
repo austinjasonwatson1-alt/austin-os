@@ -80,3 +80,14 @@ describe('sprints in the Hall', () => {
     expect(t['sprint-25'].count).toBe('2 / 25');
   });
 });
+
+describe('contest trophy date', () => {
+  it('never dates In the Ring after today', () => {
+    const c = { id: 'c1', name: 'Open', status: 'entered', deadline: '2027-03-01' } as unknown as HallInput['contests'][number];
+    const t = hallOfRecords({ ...empty, contests: [c], today: '2026-12-16' }).trophies.find((x) => x.id === 'road-contest')!;
+    expect(t.earned).toBe(true);
+    expect(t.date).toBeUndefined();
+    const past = { ...c, deadline: '2026-10-01' } as typeof c;
+    expect(hallOfRecords({ ...empty, contests: [past], today: '2026-12-16' }).trophies.find((x) => x.id === 'road-contest')!.date).toBe('2026-10-01');
+  });
+});

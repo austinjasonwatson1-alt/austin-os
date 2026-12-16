@@ -28,12 +28,12 @@ function Hero({ eyebrow, title, word, line, stats, children }: { eyebrow: string
     <section className="hero pub-hero rise" style={rise(0)}>
       <div className="hero-copy">
         <div className="page-eyebrow">Writer's Cabin · {eyebrow}</div>
-        <h1 className="hero-title">{title}<br /><em>{word}</em></h1>
+        <h1 className="hero-title">{title}{' '}<br /><em>{word}</em></h1>
         <p className="hero-line">{line}</p>
         {children}
       </div>
       <div className="ledger-stats">
-        {stats.map((s) => <div key={s.l} className="lstat"><span className="lstat-v"><CountUp value={s.v} /></span><span className="lstat-u mono">{s.u}</span><span className="lstat-l mono">{s.l}</span></div>)}
+        {stats.map((s) => <div key={s.l} className="lstat"><span className="lstat-v"><CountUp value={s.v} /></span><span className="lstat-u mono">{s.v === 1 && /[^s]s$/.test(s.u) ? s.u.slice(0, -1) : s.u}</span><span className="lstat-l mono">{s.l}</span></div>)}
       </div>
     </section>
   );
@@ -46,7 +46,7 @@ function Sheet({ title, eyebrow, onClose, onSave, onRemove, ok, children }: { ti
   const close = () => { ref.current?.close(); onClose(); };
   return (
     <dialog ref={ref} className="sheet" onClose={onClose} aria-label={title}>
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>{eyebrow}</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>{eyebrow}</div>
       <h2 className="sheet-title">{title}</h2>
       <div className="book-fields" style={{ marginTop: 10 }}>{children}</div>
       <div className="sheet-actions">

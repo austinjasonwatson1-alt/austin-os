@@ -36,7 +36,7 @@ export default function SchedulePage() {
       <section className="hero sch-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">The Homestead · The schedule</div>
-          <h1 className="hero-title">The working<br /><em>day.</em></h1>
+          <h1 className="hero-title">The working{' '}<br /><em>day.</em></h1>
           <p className="hero-line">{blocks.length} blocks of {s.settings.work} minutes, a {s.settings.brk}-minute breath between, from {clock12(blocks[0]?.from ?? 540)} to {clock12(toMin(s.settings.end))}. Name each block, then tick it off.</p>
         </div>
         <NowDial where={where} label={where.block ? labelOf(s, today, where.block.i).text : ''} nextLabel={where.next ? labelOf(s, today, where.next.i).text : ''} doneToday={planOf(s, today).done.length} total={blocks.length} />

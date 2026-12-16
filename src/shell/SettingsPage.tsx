@@ -27,13 +27,13 @@ export default function SettingsPage() {
       </section>
       <SetupChecklist />
       <div className="set-grid">
-        <Reminders />
-        <SkyPanel />
-        <QuickLinks />
         <DataSafety />
         <CloudSync />
         <KeeperSettings />
+        <Reminders />
+        <SkyPanel />
         <FeedsSettings />
+        <QuickLinks />
       </div>
     </div>
   );
@@ -95,7 +95,8 @@ function QuickLinks() {
   const copy = async (h: string) => { try { await navigator.clipboard.writeText(h); setCopied(h); setTimeout(() => setCopied(''), 2000); } catch { /* fine */ } };
   return (
     <section id="set-siri" className="panel rise" style={rise(2)}>
-      <div className="panel-h"><p className="panel-t">One-tap links · Siri, Home Screen &amp; Apple Watch</p></div>
+      <details className="set-fold">
+      <summary className="panel-h"><p className="panel-t">One-tap links · Siri, Home Screen &amp; Apple Watch</p><span className="mono faint set-fold-h">Show the links</span></summary>
       <p className="set-note" style={{ marginTop: 0 }}>Each link does one thing and says so: logs the minutes, ticks the move, counts the walk. To make one a button or a phrase:</p>
       <ol className="set-steps">
         <li>Copy a link below.</li>
@@ -121,6 +122,7 @@ function QuickLinks() {
       <p className="set-note"><b>“Hey Siri, mark a scene”</b> (while reading a paper book): make a shortcut called <b>Mark a scene</b> with <b>Dictate Text</b>, <b>URL Encode</b>, then <b>Open URLs</b> with <code className="mono">{root}#/scene?t=</code> and the encoded text. Say the kind first, then the book and page, then why: “interrogation: Gone Girl page 212, the silence does the work”. It lands in the Scene Library.</p>
       <p className="set-note"><b>“Hey Siri, new idea”:</b> in Shortcuts make a shortcut called <b>New idea</b> with <b>Dictate Text</b>, then <b>URL Encode</b> it, then <b>Open URLs</b> with <code className="mono">{root}#/idea?t=</code> followed by the encoded text. Say “short story” or “novel” first and it lands in the right drawer of the Idea Vault.</p>
       <p className="set-note">Make your own: change <code className="mono">m=</code> to any number of minutes and <code className="mono">c=</code> to {CATS.map((c) => c.k).join(', ')}, prayer or scripture; add <code className="mono">n=3</code> to a move to count three at once.</p>
+      </details>
     </section>
   );
 }

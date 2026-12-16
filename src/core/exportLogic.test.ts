@@ -71,3 +71,20 @@ describe('closed years export', () => {
     expect(f['writing/years-closed.md']).toContain('Dear Austin');
   });
 });
+
+describe('backup health on an iPhone (no file kept in step)', () => {
+  const now = Date.parse('2026-12-16T12:00:00Z');
+  const ago = (d: number) => new Date(now - d * 86_400_000).toISOString();
+  const base = { fileName: null, permission: null, lastWriteAt: null, lastDrill: null, now, supported: false };
+  it('asks for a saved copy, never for a file the phone cannot keep', () => {
+    expect(backupHealth(base)).toMatchObject({ level: 'bad', action: 'save', title: 'No backup outside this browser yet' });
+    expect(backupHealth(base).detail).toContain('iCloud Drive');
+  });
+  it('counts a recent copy, warns as it ages, and trusts a fresh cloud vault', () => {
+    expect(backupHealth({ ...base, lastCopy: ago(3) })).toMatchObject({ level: 'ok', title: 'A copy is saved' });
+    expect(backupHealth({ ...base, lastCopy: ago(12) })).toMatchObject({ level: 'warn', action: 'save' });
+    expect(backupHealth({ ...base, lastCopy: ago(40) })).toMatchObject({ level: 'bad', action: 'save' });
+    expect(backupHealth({ ...base, lastCloud: ago(0) })).toMatchObject({ level: 'ok', title: 'Kept in your cloud vault' });
+    expect(backupHealth({ ...base, lastCloud: ago(5) }).level).toBe('bad');
+  });
+});

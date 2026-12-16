@@ -116,7 +116,7 @@ export function SceneSheet({ scene, bookId, onClose }: { scene: SceneRef | null;
   };
   return (
     <dialog ref={ref} className="sheet sc-sheet" onClose={onClose} aria-labelledby="sc-t">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>The Scene Library</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>The Scene Library</div>
       <h2 id="sc-t" className="sheet-title">{scene ? scene.label : 'Mark a scene'}</h2>
       <div className="sc-kinds" role="radiogroup" aria-label="Kind of scene">
         {SCENE_KINDS.map((k) => <button key={k.k} role="radio" aria-checked={!own && v.kind === k.k} className={!own && v.kind === k.k ? 'gchip on' : 'gchip'} onClick={() => { setOwn(''); setV({ ...v, kind: k.k }); }}><span aria-hidden>{k.glyph}</span> {k.label}</button>)}
@@ -155,7 +155,7 @@ export default function ScenesPage() {
       <section className="hero sc-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">Writer's Cabin · The Scene Library</div>
-          <h1 className="hero-title">The Scene<br /><em>Library.</em></h1>
+          <h1 className="hero-title">The Scene{' '}<br /><em>Library.</em></h1>
           <p className="hero-line">Every scene that taught you something, filed by kind. Reading and a scene lands, mark it. Sitting down to write one, pull the drawer.</p>
           <SceneCapture />
         </div>

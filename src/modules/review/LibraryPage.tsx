@@ -36,7 +36,7 @@ export default function LibraryPage() {
     <div className="home library">
       <section className="lib-hero rise" style={rise(0)}>
         <div className="page-eyebrow">The Library of You</div>
-        <h1 className="hero-title">Every month,<br /><em>kept.</em></h1>
+        <h1 className="hero-title">Every month,{' '}<br /><em>kept.</em></h1>
         <p className="hero-line">The hours, the books, the answered prayers, the milestones, the things you said you'd do and the small moments, gathered month by month. Nothing here is written by hand; it's what your days left behind.</p>
         {years.length > 1 && (
           <div className="seg" role="radiogroup" aria-label="Year">

@@ -28,13 +28,13 @@
 .sc-card:nth-child(3n + 1) { --tilt: -.5deg; } .sc-card:nth-child(3n + 2) { --tilt: .4deg; }
 .sc-card:hover { transform: translateY(-3px) rotate(0deg); box-shadow: 0 20px 40px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(120, 90, 40, .3); }
 .sc-main { display: grid; gap: 8px; width: 100%; padding: 10px 16px 14px; border: 0; background: none; color: inherit; text-align: left; }
-.sc-stamp { justify-self: start; display: inline-flex; gap: 6px; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: #8a2f24; padding: 2px 0 8px; }
+.sc-stamp { justify-self: start; display: inline-flex; gap: 6px; font-size: max(9.5px, var(--min-label)); letter-spacing: .16em; text-transform: uppercase; color: #8a2f24; padding: 2px 0 8px; }
 .sc-label { font-family: var(--display); font-size: 19px; line-height: 1.2; color: #1f1812; }
 .sc-passage { margin: 0; padding-left: 10px; border-left: 2px solid rgba(138, 93, 34, .45); font-family: var(--serif); font-style: italic; font-size: 14.5px; line-height: 1.55; color: #3d3226; }
 .sc-why { font-size: 13.5px; line-height: 1.5; color: #3a2f24; }
-.sc-why i { display: block; font-style: normal; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #8a5d22; margin-bottom: 1px; }
+.sc-why i { display: block; font-style: normal; font-size: max(9px, var(--min-label)); letter-spacing: .16em; text-transform: uppercase; color: #8a5d22; margin-bottom: 1px; }
 .sc-src { font-size: 11px; color: #6b5a44; }
-.sc-tags { display: flex; flex-wrap: wrap; gap: 6px; } .sc-tags span { font-size: 10.5px; color: #7a5a2e; }
+.sc-tags { display: flex; flex-wrap: wrap; gap: 6px; } .sc-tags span { font-size: max(10.5px, var(--min-label)); color: #7a5a2e; }
 .sc-card.compact .sc-label { font-size: 17px; }
 .sc-empty { padding: 26px; border-radius: 16px; border: 1px dashed var(--line-strong); display: grid; gap: 6px; }
 .sc-empty p { margin: 0; font-family: var(--display); font-size: 22px; }
@@ -58,7 +58,7 @@
 
 /* From a book on the Shelf. */
 .sc-from-book { margin-top: 14px; display: grid; gap: 8px; }
-.sc-from-book .mono { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--lamp); }
+.sc-from-book .mono { font-size: max(10px, var(--min-label)); letter-spacing: .16em; text-transform: uppercase; color: var(--lamp); }
 
 @media (max-width: 600px) {
   .sc-capture { grid-template-columns: minmax(0, 1fr); }

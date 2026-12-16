@@ -49,7 +49,7 @@ export default function IdeasPage() {
       <section className="hero ideas-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">Writer's Cabin · The Idea Vault</div>
-          <h1 className="hero-title">The Idea<br /><em>Vault.</em></h1>
+          <h1 className="hero-title">The Idea{' '}<br /><em>Vault.</em></h1>
           <p className="hero-line">Every what-if, caught before it’s gone: the next novel, the short story for a contest, a scene, a name, a title. Write it down; it keeps.</p>
         </div>
         <div className="ideas-tally">
@@ -163,7 +163,7 @@ function IdeaSheet({ idea, onClose }: { idea: Idea; onClose: () => void }) {
   return (
     <dialog ref={ref} className="sheet idea-sheet" onClose={onClose} aria-labelledby="idea-t" style={{ '--c': k.color } as CSSProperties}>
       <div className="is-card">
-        <div className="page-eyebrow" style={{ fontSize: 10.5, color: k.color }}>{k.glyph} {k.label} · kept {new Date(i.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+        <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))', color: k.color }}>{k.glyph} {k.label} · kept {new Date(i.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
         <input id="idea-t" className="is-title" value={i.title} onChange={(e) => set('title', e.target.value)} placeholder="A working title" aria-label="Working title" />
         <textarea className="is-spark" rows={2} value={i.spark} onChange={(e) => set('spark', e.target.value)} aria-label="The idea in a line" />
       </div>

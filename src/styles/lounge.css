@@ -17,7 +17,7 @@
 .coin span { font-size: 54px; color: #5a3507; text-shadow: 0 1px 0 rgba(255, 240, 200, .6); }
 @keyframes coin-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
 .wallet-n { font-family: var(--display); font-weight: 700; font-size: 64px; line-height: 1; letter-spacing: -0.03em; text-shadow: 0 0 30px rgba(232, 168, 75, .35); }
-.wallet-l { font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--lamp); }
+.wallet-l { font-size: max(10.5px, var(--min-label)); letter-spacing: .22em; text-transform: uppercase; color: var(--lamp); }
 
 .lounge-toast {
   position: sticky; top: 14px; z-index: 20; margin: 0 auto 14px; width: fit-content; max-width: 100%;
@@ -54,13 +54,13 @@
 .reward-note { margin: 0; font-size: 13px; color: var(--bone-dim); }
 .reward-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 8px; }
 .reward-cost b { font-family: var(--display); font-weight: 700; font-size: 24px; }
-.reward-cost small { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); }
+.reward-cost small { font-size: max(10px, var(--min-label)); letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); }
 .reward-need { font-size: 11px; color: var(--bone-faint); }
 
 .reward-add { align-items: center; justify-content: center; border: 1px dashed rgba(232, 168, 75, 0.35); background: rgba(232, 168, 75, 0.03); color: var(--bone-dim); text-align: center; transition: background .2s, border-color .2s; }
 .reward-add:hover { background: rgba(232, 168, 75, 0.07); border-color: rgba(232, 168, 75, 0.6); color: var(--bone); }
 .reward-add-plus { font-family: var(--mono); font-weight: 300; font-size: 40px; line-height: 1; color: var(--lamp); }
-.reward-add small { font-size: 10.5px; color: var(--bone-faint); letter-spacing: .06em; }
+.reward-add small { font-size: max(10.5px, var(--min-label)); color: var(--bone-faint); letter-spacing: .06em; }
 
 .reward-form { gap: 12px; border-color: rgba(232, 168, 75, 0.4); }
 .glyphs { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -76,15 +76,15 @@
 .claims.bought .claim-g { color: var(--good); border-color: rgba(79, 191, 135, .35); background: rgba(79, 191, 135, .08); }
 .claim-b { display: grid; min-width: 0; }
 .claim-n { font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.claim-m { font-size: 10.5px; color: var(--bone-faint); margin-top: 2px; }
+.claim-m { font-size: max(10.5px, var(--min-label)); color: var(--bone-faint); margin-top: 2px; }
 .claim-act { display: flex; gap: 6px; }
 
 /* ---------- how points work ---------- */
 .how-parts { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .how-parts li { display: grid; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: rgba(233, 228, 216, .025); }
-.how-parts span { font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone-faint); }
+.how-parts span { font-family: var(--mono); font-size: max(9.5px, var(--min-label)); letter-spacing: .14em; text-transform: uppercase; color: var(--bone-faint); }
 .how-parts b { font-size: 17px; font-weight: 500; color: var(--bone); margin-top: 2px; }
-.how-note { font-size: 10.5px; line-height: 1.6; margin: 0; }
+.how-note { font-size: max(10.5px, var(--min-label)); line-height: 1.6; margin: 0; }
 .how-ledger { margin-top: 10px; padding-left: 0; color: var(--lamp); }
 .rates { display: grid; gap: 8px; }
 .rate { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; align-items: center; font-size: 13.5px; color: var(--bone-dim); }
@@ -155,7 +155,7 @@
 .ls-tag rect { fill: rgba(10, 13, 21, .94); stroke: rgba(232, 168, 75, .45); }
 .ls-thing.locked .ls-tag rect { stroke: rgba(111, 179, 242, .5); }
 .ls-tag-n { font-family: var(--display); font-weight: 700; font-size: 14px; fill: var(--bone); }
-.ls-tag-s { font-family: var(--mono); font-size: 10px; fill: var(--bone-faint); letter-spacing: .06em; }
+.ls-tag-s { font-family: var(--mono); font-size: max(10px, var(--min-label)); fill: var(--bone-faint); letter-spacing: .06em; }
 .ls-thing:hover .ls-tag, .ls-thing:focus-visible .ls-tag { opacity: 1; }
 
 .ls-say {
@@ -172,5 +172,5 @@
 .ls-letter:not(.in) { opacity: .35; }
 .ls-seal { fill: #a32a1e; filter: drop-shadow(0 0 2px rgba(163, 42, 30, .6)); }
 
-.ls-tricks { position: absolute; left: 14px; bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 10px; color: var(--bone-faint); letter-spacing: .06em; }
+.ls-tricks { position: absolute; left: 14px; bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; font-size: max(10px, var(--min-label)); color: var(--bone-faint); letter-spacing: .06em; }
 .ls-tricks span.on { color: var(--lamp); }

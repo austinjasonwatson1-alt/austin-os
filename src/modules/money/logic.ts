@@ -3,7 +3,7 @@
 import { iso, MONTHS_SHORT, pad } from '../../core/dates';
 import type { Describer } from '../../core/restoreLogic';
 import { parseCsvRows } from '../ledger/logic';
-import { CATEGORIES, CAT_OF, type CatKey, type MoneyData, type Rule, type Txn } from './types';
+import { CATEGORIES, catOf, type CatKey, type MoneyData, type Rule, type Txn } from './types';
 
 /* ---------------- formatting ---------------- */
 
@@ -477,7 +477,7 @@ export function filterTxns(txns: Txn[], f: { q?: string; cat?: CatKey | null; ym
   const q = f.q?.trim().toLowerCase();
   return txns
     .filter((t) => (!f.ym || monthOf(t.date) === f.ym) && (!f.cat || t.category === f.cat))
-    .filter((t) => !q || t.desc.toLowerCase().includes(q) || CAT_OF[t.category].label.toLowerCase().includes(q) || fmtMoney(t.cents, { cents: true }).includes(q) || t.date.includes(q))
+    .filter((t) => !q || t.desc.toLowerCase().includes(q) || catOf(t.category).label.toLowerCase().includes(q) || fmtMoney(t.cents, { cents: true }).includes(q) || t.date.includes(q))
     .sort((a, b) => (a.date === b.date ? a.fp.localeCompare(b.fp) : b.date.localeCompare(a.date)));
 }
 

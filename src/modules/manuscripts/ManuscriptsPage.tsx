@@ -139,7 +139,7 @@ function Workbench({ m, mins }: { m: Manuscript; mins: Record<string, number> })
             <path d={`M0 80 ${spark.map((v, i) => `L${(i / 29) * 300} ${78 - (v / sparkMax) * 70}`).join(' ')} L300 80 Z`} fill="url(#msfill)" />
             <path d={spark.map((v, i) => `${i ? 'L' : 'M'}${(i / 29) * 300} ${78 - (v / sparkMax) * 70}`).join(' ')} className="ms-spark-l" />
           </svg>
-          <span className="mono faint" style={{ fontSize: 10.5 }}>words · last 30 days</span>
+          <span className="mono faint" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>words · last 30 days</span>
           <div className="ms-head-actions">
             <button className="qlamp" onClick={() => go('/cabin/timer')}><span aria-hidden>◉</span> Lamp mode</button>
             <button className="btn primary" onClick={() => setEdit('new')}>+ Chapter</button>
@@ -207,7 +207,7 @@ function ChapterSheet({ m, chapter, onClose }: { m: Manuscript; chapter: Chapter
   };
   return (
     <dialog ref={ref} className="sheet" onClose={onClose} aria-labelledby="ch-title">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>{m.title} · {chapter ? `Chapter ${chapterNo(m.chapters, chapter.id)}` : 'New chapter'}</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>{m.title} · {chapter ? `Chapter ${chapterNo(m.chapters, chapter.id)}` : 'New chapter'}</div>
       <div className="book-fields" style={{ marginTop: 10 }}>
         <label className="field"><span>Chapter title</span><input id="ch-title" value={c.title} onChange={(e) => setC({ ...c, title: e.target.value })} autoFocus={!chapter} placeholder="The night of the party" /></label>
         <div className="field-row two">
@@ -254,7 +254,7 @@ function ExportSheet({ m, onClose }: { m: Manuscript; onClose: () => void }) {
   };
   return (
     <dialog ref={ref} className="sheet" onClose={onClose} aria-labelledby="ex-title">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>Export</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>Export</div>
       <h2 id="ex-title" className="sheet-title">{m.title}</h2>
       <p className="dim" style={{ fontSize: 13.5, marginTop: 0 }}>
         Standard manuscript format: Times New Roman 12, double spaced, one-inch margins, a running header with your surname, the title and page number, and each chapter starting a third of the way down a new page. {chapters.length} chapter{chapters.length === 1 ? '' : 's'} with text, {words.toLocaleString('en-US')} words.

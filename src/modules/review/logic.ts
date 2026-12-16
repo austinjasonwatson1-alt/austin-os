@@ -15,6 +15,8 @@ export interface WeekSummary {
   minutes: number;
   grade: GradeKey;
   prevMinutes: number;
+  /** True while the week is still running (prevMinutes then covers the same days of last week). */
+  partial: boolean;
   days: { date: string; mins: number; grade: GradeKey; future: boolean }[];
   best: { date: string; mins: number } | null;
   zeroDays: string[];
@@ -34,7 +36,7 @@ export interface WeekInputs {
   books: Book[];
 }
 
-const sumWeek = (days: DayMap, monday: string) => Array.from({ length: 7 }, (_, i) => dayTotal(days[addDays(monday, i)])).reduce((a, b) => a + b, 0);
+const sumWeek = (days: DayMap, monday: string, n = 7) => Array.from({ length: n }, (_, i) => dayTotal(days[addDays(monday, i)])).reduce((a, b) => a + b, 0);
 
 /** Last known word total on or before `day` for one manuscript. */
 const wordsAt = (h: Record<string, number>, day: string): number | null => {
@@ -67,7 +69,9 @@ export function weekSummary(w: WeekInputs, monday: string, today: string): WeekS
   return {
     monday, sunday, minutes,
     grade: gradeOf(minutes, w.weekly),
-    prevMinutes: sumWeek(w.days, addDays(monday, -7)),
+    // A week still running is set against the same days of last week, not all seven.
+    prevMinutes: sumWeek(w.days, addDays(monday, -7), past.length),
+    partial: past.length < 7,
     days, best,
     zeroDays: past.filter((d) => d.mins === 0).map((d) => d.date),
     logged: past.filter((d) => d.mins > 0).length,

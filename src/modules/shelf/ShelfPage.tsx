@@ -36,7 +36,7 @@ export default function ShelfPage() {
       <section className="hero shelf-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">Writer's Cabin · The Shelf</div>
-          <h1 className="hero-title">The<br /><em>Shelf.</em></h1>
+          <h1 className="hero-title">The{' '}<br /><em>Shelf.</em></h1>
           <p className="hero-line">Every book read, rated, and mined for craft. Pull one off the shelf to see what it taught you.</p>
           <div className="shelf-actions">
             <button className="btn primary" onClick={() => setOpen('new')}>+ Add a book</button>
@@ -207,7 +207,7 @@ function BookSheet({ book, onClose, onFinished }: { book: Book | null; onClose: 
             onPick={(h) => setB((x) => ({ ...x, cover: h?.cover, author: x.author.trim() ? x.author : h?.author ?? x.author, pages: x.pages ?? h?.pages }))} />
         </div>
         <div className="book-fields">
-          <div className="page-eyebrow" style={{ fontSize: 10.5 }}>{book ? 'From the shelf' : 'A new book'}</div>
+          <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>{book ? 'From the shelf' : 'A new book'}</div>
           <label className="field"><span>Title</span><input id="book-title" value={b.title} onChange={(e) => set('title', e.target.value)} autoFocus={!book} /></label>
           <div className="field-row two">
             <label className="field"><span>Author</span><input value={b.author} onChange={(e) => set('author', e.target.value)} /></label>
@@ -293,7 +293,7 @@ function ImportShelf() {
       <button className="btn" onClick={() => setHelp(true)}>Import from Goodreads</button>
       {help && (
         <dialog ref={helpRef} className="sheet gr-help" onClose={() => setHelp(false)} aria-labelledby="gr-title">
-          <div className="page-eyebrow" style={{ fontSize: 10.5 }}>Import</div>
+          <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>Import</div>
           <h2 id="gr-title" className="sheet-title">Bring your Goodreads shelf home</h2>
           <ol className="gr-steps">
             <li>On a computer, open <b>goodreads.com → My Books</b>.</li>
@@ -312,7 +312,7 @@ function ImportShelf() {
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void read(f); }} />
       {file && (
         <dialog ref={ref} className="sheet" onClose={() => setFile(null)} aria-labelledby="imp-title">
-          <div className="page-eyebrow" style={{ fontSize: 10.5 }}>Import</div>
+          <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>Import</div>
           <h2 id="imp-title" className="sheet-title">{done !== null ? 'On the shelf.' : file.goodreads ? 'Your Goodreads library' : 'Bring your books in'}</h2>
           <p className="sheet-src mono">{file.name}</p>
           {!plan ? (

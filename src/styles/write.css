@@ -20,7 +20,7 @@
 
 .w-page { width: min(720px, 100% - 32px); margin: 0 auto; padding: 8vh 0 50vh; }
 .w-head { display: grid; justify-items: center; gap: 6px; margin-bottom: 40px; text-align: center; }
-.w-head .mono { font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--lamp); }
+.w-head .mono { font-size: max(10.5px, var(--min-label)); letter-spacing: .3em; text-transform: uppercase; color: var(--lamp); }
 .w-title { width: 100%; border: 0; background: none; outline: none; text-align: center; font-family: var(--display); font-weight: 700; font-size: clamp(28px, 4vw, 40px); color: var(--bone); }
 .w-text {
   display: block; width: 100%; min-height: 60vh; resize: none; border: 0; outline: none; background: none; overflow: hidden;
@@ -37,7 +37,7 @@
 .w-versions ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .w-v { display: grid; gap: 2px; width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; background: none; text-align: left; color: var(--bone); font-size: 13.5px; }
 .w-v:hover, .w-versions li.on .w-v { border-color: var(--line-strong); background: rgba(233, 228, 216, .03); }
-.w-v .mono { font-size: 10.5px; }
+.w-v .mono { font-size: max(10.5px, var(--min-label)); }
 .w-peek { padding: 8px 10px 12px; }
 .w-peek p { margin: 0 0 10px; font-family: var(--serif); font-size: 14px; line-height: 1.6; color: var(--bone-dim); white-space: pre-wrap; }
 
@@ -61,7 +61,7 @@
 .sprint-card { position: fixed; z-index: 6; left: 50%; bottom: 28px; transform: translateX(-50%); width: min(420px, calc(100vw - 32px)); padding: 20px 22px; border-radius: 18px; text-align: center;
   border: 1px solid rgba(232, 168, 75, .45); background: linear-gradient(170deg, rgba(30, 24, 16, .98), rgba(12, 10, 8, .98)); box-shadow: 0 30px 70px rgba(0, 0, 0, .65), 0 0 40px rgba(232, 168, 75, .15); animation: sc-in .5s cubic-bezier(.2, 1.3, .4, 1) both; }
 @keyframes sc-in { from { opacity: 0; transform: translate(-50%, 30px) scale(.96); } }
-.sc-eyebrow { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--lamp); }
+.sc-eyebrow { font-size: max(10px, var(--min-label)); letter-spacing: .2em; text-transform: uppercase; color: var(--lamp); }
 .sc-num { margin: 6px 0 0; font-family: var(--display); font-size: 20px; color: var(--bone-dim); }
 .sc-num b { display: block; font-size: 64px; line-height: 1; color: var(--bone); }
 .sprint-card.best .sc-num b { background: linear-gradient(90deg, #fff1c8, #e8a84b, #fff1c8); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gilt 2.4s linear infinite; }
@@ -76,7 +76,7 @@
 .rd-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
 .rd-note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
   background: repeating-linear-gradient(180deg, transparent 0 25px, rgba(233, 228, 216, .03) 25px 26px), rgba(233, 228, 216, .02); }
-.rd-note .mono { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.rd-note .mono { font-size: max(10px, var(--min-label)); letter-spacing: .1em; text-transform: uppercase; }
 .rd-note p { margin: 4px 0 0; font-family: var(--serif); font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; }
 .rd-note.done { opacity: .5; } .rd-note.done p { text-decoration: line-through; text-decoration-color: rgba(232, 168, 75, .5); }
 .rd-tick { width: 24px; height: 24px; border-radius: 7px; border: 1.5px solid rgba(232, 168, 75, .55); background: none; color: #2a1a06; font-size: 14px; font-weight: 700; display: grid; place-items: center; }

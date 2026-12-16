@@ -20,7 +20,7 @@ export function TodayCal() {
   const best = [...free].sort((a, b) => b.mins - a.mins)[0];
   return (
     <section className="panel today-cal">
-      <div className="panel-h"><p className="panel-t">Today</p><span className="mono faint" style={{ fontSize: 10.5 }}>from your calendar</span></div>
+      <div className="panel-h"><p className="panel-t">Today</p><span className="mono faint" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>from your calendar</span></div>
       {events.length === 0 ? <p className="dim tc-empty">Nothing on the calendar today. The whole day is yours.</p> : (
         <ol className="tc-list">
           {events.map((e, i) => (

@@ -77,9 +77,9 @@ export function WeekWhole({ year, onPick }: { year: number; onPick: (d: string) 
         </div>
         <div className="lw-weeks-col">
           <div className="mono lw-k">{year} · every week</div>
-          <div className="lw-weeks" role="img" aria-label={`Weekly totals for ${year}`}>
+          <div className="lw-weeks" role="group" aria-label={`Weekly totals for ${year}`}>
             {weeks.map((w) => (
-              <button key={w.monday} className={w.now ? 'lw-wk now' : 'lw-wk'} title={`Week of ${parseISO(w.monday).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}: ${fmtMins(w.mins)}`} onClick={() => onPick(w.monday)}>
+              <button key={w.monday} className={w.now ? 'lw-wk now' : 'lw-wk'} title={`Week of ${parseISO(w.monday).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}: ${fmtMins(w.mins)}`} aria-label={`Week of ${parseISO(w.monday).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}: ${fmtMins(w.mins)}`} onClick={() => onPick(w.monday)}>
                 <i style={{ height: `${(w.mins / max) * 100}%`, background: GRADE_VAR[w.grade] }} />
               </button>
             ))}
@@ -181,7 +181,7 @@ export function LogWhole({ onPick, selected }: { onPick: (d: string) => void; se
           {months.map((m) => <option key={m} value={m}>{MON[Number(m.slice(5)) - 1]} {m.slice(0, 4)}</option>)}
         </select>
       </div>
-      <div className="lw-tablewrap">
+      <div className="lw-tablewrap" tabIndex={0} role="region" aria-label="The log">
         <table className="lw-table">
           <thead><tr><th>Day</th>{CATS.map((c) => <th key={c.k}>{c.name}</th>)}<th>Total</th><th>Words</th><th className="lw-notecol">Note</th></tr></thead>
           <tbody>

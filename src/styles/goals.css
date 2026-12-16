@@ -29,7 +29,7 @@
 .gr-peak { cursor: pointer; outline: none; }
 .gr-beacon { fill: var(--ac, var(--lamp)); filter: drop-shadow(0 0 6px var(--ac, var(--lamp))); animation: gr-beacon 4s ease-in-out infinite; }
 @keyframes gr-beacon { 50% { opacity: .45; } }
-.gr-far-k { font-family: var(--mono); font-size: 8.5px; letter-spacing: .22em; fill: var(--bone-faint); }
+.gr-far-k { font-family: var(--mono); font-size: max(8.5px, var(--min-label)); letter-spacing: .22em; fill: var(--bone-faint); }
 .gr-far-t { font-family: var(--display); font-style: italic; font-size: 17px; fill: var(--bone); opacity: .85; }
 .gr-peak:hover .gr-far-t, .gr-peak:focus-visible .gr-far-t { opacity: 1; fill: #fff4dc; }
 .gr-peak.ghost .gr-far-t { fill: var(--bone-faint); font-size: 14px; }
@@ -53,7 +53,7 @@
 .gr-qstone.past text { opacity: .6; }
 .gr-qstone.now text { fill: var(--lamp); }
 .gr-qstone.now .gr-qline { stroke: rgba(232, 168, 75, 0.4); }
-.gr-yearend { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; fill: var(--bone-faint); }
+.gr-yearend { font-family: var(--mono); font-size: max(10px, var(--min-label)); letter-spacing: .16em; fill: var(--bone-faint); }
 
 .gr-post { cursor: pointer; outline: none; }
 .gr-post-pole { stroke: #4a3a28; stroke-width: 3; stroke-linecap: round; }
@@ -66,7 +66,7 @@
 .gr-today-glow { animation: gr-breathe 4.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 @keyframes gr-breathe { 50% { opacity: .6; transform: scale(.9); } }
 .gr-today-dot { fill: #fff1d0; filter: drop-shadow(0 0 6px #f2a03c); }
-.gr-today-t { font-family: var(--mono); font-size: 9.5px; letter-spacing: .26em; fill: var(--lamp); }
+.gr-today-t { font-family: var(--mono); font-size: max(9.5px, var(--min-label)); letter-spacing: .26em; fill: var(--lamp); }
 
 .gr-lantern { cursor: pointer; outline: none; transition: opacity .2s; }
 .gr-lantern-pole { stroke: #3a3328; stroke-width: 1.6; }
@@ -87,7 +87,7 @@
 .gr-house:focus-visible .gr-house-b, .gr-post:focus-visible .gr-post-board { stroke: #fff; }
 .gr-empty { font-family: var(--serif); font-style: italic; font-size: 15px; fill: var(--bone-dim); }
 
-.gr-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 4px 0; font-size: 10.5px; letter-spacing: .08em; color: var(--bone-faint); }
+.gr-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 4px 0; font-size: max(10.5px, var(--min-label)); letter-spacing: .08em; color: var(--bone-faint); }
 .gr-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .gr-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .lg-lit { background: #ffd68c; box-shadow: 0 0 8px #f2a03c; }
@@ -107,7 +107,7 @@
 .gs-bar, .gh-bar { grid-column: 1 / -1; height: 4px; border-radius: 99px; background: rgba(233, 228, 216, 0.07); overflow: hidden; display: block; }
 .gs-bar i, .gh-bar i { display: block; height: 100%; width: var(--p); border-radius: inherit; background: linear-gradient(90deg, #a8721f, var(--lamp), #ffd68c); box-shadow: 0 0 10px rgba(232, 168, 75, 0.6); transition: width .8s cubic-bezier(.2, .7, .2, 1); }
 .gs-area + .gs-area { margin-top: 14px; }
-.gs-area-h { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ac); margin-bottom: 6px; }
+.gs-area-h { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: max(10.5px, var(--min-label)); letter-spacing: .18em; text-transform: uppercase; color: var(--ac); margin-bottom: 6px; }
 .gs-area-h .faint { margin-left: auto; letter-spacing: .06em; }
 .gs-glyph { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; background: color-mix(in srgb, var(--ac) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ac) 35%, transparent); }
 .gs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -121,14 +121,14 @@
 .gs-body { display: grid; gap: 1px; text-align: left; border: 0; background: none; padding: 4px 0; min-width: 0; color: inherit; }
 .gs-t { font-size: 14.5px; font-weight: 500; color: var(--bone); overflow-wrap: anywhere; transition: color .2s; }
 .gs-list li.done .gs-t { color: var(--bone-dim); text-decoration: line-through; text-decoration-color: rgba(232, 168, 75, 0.5); }
-.gs-m { font-size: 10.5px; color: var(--bone-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-m { font-size: max(10.5px, var(--min-label)); color: var(--bone-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gs-carried { font-weight: 400; color: var(--warn); }
 .gs-add { margin-top: 10px; }
 
 /* the horizons */
 .gh-tier + .gh-tier { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .gh-tier-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-.gh-k { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--lamp); }
+.gh-k { font-size: max(10px, var(--min-label)); letter-spacing: .2em; text-transform: uppercase; color: var(--lamp); }
 .gh-long { font-family: var(--display); font-style: italic; font-size: 17px; color: var(--bone-dim); }
 .gh-ghost { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line-strong); background: none; color: var(--bone-faint); font-size: 13.5px; transition: color .15s, border-color .15s; }
 .gh-ghost:hover { color: var(--bone); border-color: rgba(232, 168, 75, 0.5); }
@@ -144,7 +144,7 @@
 .t-10y .gh-t { font-size: 19px; font-style: italic; font-weight: 500; }
 .gh-list li.done .gh-t { color: var(--bone-dim); }
 .gh-why { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--bone-dim); }
-.gh-m { font-size: 10.5px; color: var(--bone-faint); }
+.gh-m { font-size: max(10.5px, var(--min-label)); color: var(--bone-faint); }
 .gh-up { color: var(--bone-dim); }
 .gh-bar { margin-top: 5px; height: 3px; }
 .gh-bar i { background: var(--ac); box-shadow: 0 0 8px var(--ac); }
@@ -166,7 +166,7 @@
 .gp-list li { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 4px 10px; align-items: baseline; padding: 8px 4px; border-bottom: 1px solid var(--line); }
 .gp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 6px var(--ac); }
 .gp-t { font-size: 14px; overflow-wrap: anywhere; }
-.gp-t .mono { font-size: 10.5px; }
+.gp-t .mono { font-size: max(10.5px, var(--min-label)); }
 .gp-act { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ---------- sheets ---------- */
@@ -174,7 +174,7 @@
 .gl-fields .sheet-actions { margin-top: 8px; }
 .gl-areas { display: flex; flex-wrap: wrap; gap: 6px; }
 .gl-area { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 99px; border: 1px solid var(--line); background: rgba(233, 228, 216, 0.025); color: var(--bone-dim); font-size: 12.5px; font-weight: 500; transition: border-color .15s, background .15s, color .15s, box-shadow .15s; }
-.gl-area-g { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; color: var(--ac); background: color-mix(in srgb, var(--ac) 12%, transparent); }
+.gl-area-g { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: max(10.5px, var(--min-label)); color: var(--ac); background: color-mix(in srgb, var(--ac) 12%, transparent); }
 .gl-area:hover { color: var(--bone); border-color: var(--line-strong); }
 .gl-area[aria-checked='true'] { color: var(--bone); border-color: color-mix(in srgb, var(--ac) 60%, transparent); background: color-mix(in srgb, var(--ac) 13%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--ac) 22%, transparent); }
 .gl-area[aria-checked='true'] .gl-area-g { background: var(--ac); color: #120c05; }
@@ -200,7 +200,7 @@
 .ss-lanterns { margin-left: auto; display: flex; gap: 5px; align-items: center; flex: none; }
 .ss-l { width: 6px; height: 9px; border-radius: 2px 2px 3px 3px; background: #2a2e38; border: 1px solid rgba(233, 228, 216, 0.18); }
 .ss-l.lit { background: #ffd68c; border-color: #ffd68c; box-shadow: 0 0 7px #f2a03c; }
-.ss-more { font-size: 10px; color: var(--bone-faint); }
+.ss-more { font-size: max(10px, var(--min-label)); color: var(--bone-faint); }
 
 /* ---------- small screens ---------- */
 @media (max-width: 960px) {

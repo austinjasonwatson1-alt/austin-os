@@ -41,7 +41,7 @@ export default function YearPage() {
       <section className="hero year-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">Year in review</div>
-          <h1 className="hero-title">{year},<br /><em>in the lamplight.</em></h1>
+          <h1 className="hero-title">{year},{' '}<br /><em>in the lamplight.</em></h1>
           <p className="hero-line">
             {y.minutes ? `${Math.round(y.minutes / 60)} hours toward the book, on ${y.logged} of ${y.elapsed} days.` : 'Nothing logged this year yet.'}
           </p>
@@ -50,7 +50,7 @@ export default function YearPage() {
             <span className="mono">{year}</span>
             <button className="brass" aria-label="Next year" disabled={year >= Number(today.slice(0, 4))} onClick={() => setYear(year + 1)}>›</button>
           </div>
-          <button className="btn primary film-cta" onClick={() => go('/film')}>▶ Watch {year} as a film</button>
+          {y.minutes > 0 && <button className="btn primary film-cta" onClick={() => go('/film')}>▶ Watch {year} as a film</button>}
         </div>
         <div className="wk-grade" style={{ '--g': 'var(--lamp)' } as CSSProperties}>
           <span className="big"><CountUp value={Math.round(y.minutes / 60)} /></span>

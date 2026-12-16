@@ -8,6 +8,7 @@ import { Reply } from './Reply';
 import { useKeeper } from './store';
 import '../../styles/cabin.css';
 import '../../styles/keeper.css';
+import { askConfirm } from '../../shell/Confirm';
 
 const PRESETS: { kind: Ask; label: string; you: string }[] = [
   { kind: 'letter', label: 'This week’s letter', you: 'Write me this week’s letter.' },
@@ -55,8 +56,9 @@ export default function KeeperPage() {
 
       {!k.enabled ? (
         <section className="panel keeper-off rise" style={rise(1)}>
-          <p>The Keeper is resting. It needs an Anthropic API key to speak, and you decide what it’s allowed to read.</p>
-          <button className="btn primary" onClick={() => go('/settings')}>Set it up in Settings</button>
+          <p>The Keeper is resting. Wake it with your own Anthropic API key (console.anthropic.com → API keys). The key stays on this phone or computer, never in backups or sync; typical use costs cents a day.</p>
+          <WakeKey />
+          <button className="linkish" onClick={() => { go('/settings'); setTimeout(() => document.getElementById('set-keeper')?.scrollIntoView({ block: 'start' }), 400); }}>Choose what it may read →</button>
         </section>
       ) : (
         <>
@@ -104,7 +106,7 @@ export default function KeeperPage() {
             <div ref={end} />
           </section>
           {turns.length > 0 && !busy && (
-            <div className="keeper-new"><button className="btn ghost sm" onClick={() => { if (confirm('Start a new conversation? This one will be cleared from this device.')) void k.newChat(); }}>New conversation</button></div>
+            <div className="keeper-new"><button className="btn ghost sm" onClick={async () => { if (await askConfirm('Start a new conversation?\n\nThis one will be cleared from this device.', { yes: 'Start fresh' })) void k.newChat(); }}>New conversation</button></div>
           )}
 
           <form className="keeper-ask" onSubmit={(e) => { e.preventDefault(); if (q.trim()) { const v = q; setQ(''); void run('free', v, { question: v }); } }}>
@@ -135,4 +137,16 @@ function Mic({ onText, disabled }: { onText: (t: string) => void; disabled?: boo
     rec.current = r; setOn(true); r.start();
   };
   return <button type="button" className={on ? 'keeper-mic on' : 'keeper-mic'} onClick={toggle} disabled={disabled} aria-label={on ? 'Stop listening' : 'Speak your question'} aria-pressed={on}><i aria-hidden /></button>;
+}
+
+/** Take the key right here, so waking the Keeper is one step, not a trip to Settings. */
+function WakeKey() {
+  const k = useKeeper();
+  const [key, setKey] = useState('');
+  return (
+    <form className="keeper-key" onSubmit={(e) => { e.preventDefault(); if (key.trim().length >= 20) { void k.setKey(key); setKey(''); } }}>
+      <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sk-ant-…" aria-label="Anthropic API key" autoComplete="off" />
+      <button className="btn primary" disabled={key.trim().length < 20}>Wake the Keeper</button>
+    </form>
+  );
 }

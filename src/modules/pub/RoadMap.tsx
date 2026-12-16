@@ -33,6 +33,10 @@ export function RoadMap() {
         {stops.map((s, i) => {
           const q = pt(i);
           const next = !s.done && (i === 0 || stops[i - 1].done);
+          // Labels sit outside the bend: under a dip, over a rise. The two ends lean inward so they never clip.
+          const below = i < stops.length - 1 && Math.sin(i * 1.15) > 0;
+          const anchor = i === 0 ? 'start' : i === stops.length - 1 ? 'end' : 'middle';
+          const dx = i === 0 ? -14 : i === stops.length - 1 ? 14 : 0;
           return (
             <g key={s.id} transform={`translate(${q.x} ${q.y})`} className={`stop${s.done ? ' done' : ''}${next ? ' next' : ''}${s.manual ? ' manual' : ''}`}
               role={s.manual ? 'button' : undefined} tabIndex={s.manual ? 0 : undefined}
@@ -40,8 +44,8 @@ export function RoadMap() {
               {next && <circle r="20" className="stop-ring" />}
               <circle r={s.done ? 11 : 8} className="stop-dot" />
               {s.done && <path d="M-4 0 L-1 3 L5 -4" className="stop-check" />}
-              <text y={i % 2 ? 34 : -22} textAnchor="middle" className="stop-n">{s.name}</text>
-              <text y={i % 2 ? 49 : -37} textAnchor="middle" className="stop-s">{s.sub}</text>
+              <text x={dx} y={below ? 34 : -22} textAnchor={anchor} className="stop-n">{s.name}</text>
+              <text x={dx} y={below ? 49 : -37} textAnchor={anchor} className="stop-s">{s.sub}</text>
             </g>
           );
         })}

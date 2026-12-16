@@ -1,4 +1,4 @@
-import { addDays, mondayOf } from '../../core/dates';
+import { addDays, mondayOf, todayISO } from '../../core/dates';
 import type { ChapelDay, Prayer } from '../chapel/types';
 import { chapelMinutes } from '../chapel/logic';
 import { dayTotal, gradeOf, longestStreak } from '../ledger/logic';
@@ -22,6 +22,8 @@ export interface HallInput {
   chapel: Record<string, ChapelDay>;
   prayers: Prayer[];
   sprints?: Sprint[];
+  /** Today, for tests; a date after it is never a trophy date. */
+  today?: string;
 }
 
 export type Wing = 'writing' | 'reading' | 'manuscript' | 'road' | 'chapel';
@@ -180,7 +182,7 @@ export function hallOfRecords(h: HallInput): { records: Record_[]; trophies: Tro
   add({ id: 'road-partial', wing: 'road', name: 'They Want Pages', desc: 'A partial or full request.', earned: reqs.length > 0, date: nthDate(reqs.map((q) => q.respondedOn), 1), tier: 2 });
   add({ id: 'road-full', wing: 'road', name: 'The Full', desc: 'An agent asked for the whole manuscript.', earned: fulls.length > 0, date: nthDate(fulls.map((q) => q.respondedOn), 1), tier: 3 });
   add({ id: 'road-offer', wing: 'road', name: 'The Call', desc: 'An offer of representation.', earned: offers.length > 0, date: nthDate(offers.map((q) => q.respondedOn), 1), tier: 3 });
-  add({ id: 'road-contest', wing: 'road', name: 'In the Ring', desc: 'A first contest entered.', earned: entered.length > 0, date: nthDate(entered.map((c) => c.deadline), 1), tier: 1 });
+  add({ id: 'road-contest', wing: 'road', name: 'In the Ring', desc: 'A first contest entered.', earned: entered.length > 0, date: nthDate(entered.map((c) => (c.deadline && c.deadline <= (h.today ?? todayISO()) ? c.deadline : undefined)), 1), tier: 1 });
   add({ id: 'road-listed', wing: 'road', name: 'On the List', desc: 'Longlisted, shortlisted or winning a contest.', earned: h.contests.some((c) => ['longlist', 'shortlist', 'won'].includes(c.status)), tier: 2 });
 
   /* ---- the chapel ---- */

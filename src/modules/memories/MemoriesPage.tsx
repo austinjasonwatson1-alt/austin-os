@@ -31,11 +31,11 @@ export default function MemoriesPage() {
       <section className="hero mem-hero rise" style={rise(0)}>
         <div className="hero-copy">
           <div className="page-eyebrow">The Homestead · Memories</div>
-          <h1 className="hero-title">Kept<br /><em>by lamplight.</em></h1>
+          <h1 className="hero-title">Kept{' '}<br /><em>by lamplight.</em></h1>
           <p className="hero-line">Photos pinned to the days they belong to, and letters to the man you’re becoming — sealed until it’s time.</p>
           <div className="seg mem-tabs" role="tablist" aria-label="Memories or the time capsule">
-            <button role="tab" aria-selected={view === 'memories'} aria-checked={view === 'memories'} onClick={() => setView('memories')}>Memories</button>
-            <button role="tab" aria-selected={view === 'capsule'} aria-checked={view === 'capsule'} onClick={() => setView('capsule')}>Time capsule</button>
+            <button role="tab" aria-selected={view === 'memories'} onClick={() => setView('memories')}>Memories</button>
+            <button role="tab" aria-selected={view === 'capsule'} onClick={() => setView('capsule')}>Time capsule</button>
           </div>
         </div>
         <div className="ledger-stats">
@@ -200,7 +200,7 @@ function UploadSheet({ files, onClose }: { files: File[]; onClose: () => void })
 
   return (
     <dialog ref={ref} className="sheet mem-upload" onClose={onClose} aria-labelledby="up-title">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>New on the wall</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>New on the wall</div>
       <h2 id="up-title" className="sheet-title">{files.length === 1 ? 'One photo' : `${files.length} photos`}</h2>
       <p className="sheet-src mono">Shrunk to 1280px on this device, so they ride along in every backup and sync.</p>
       {rows.length > 1 && (
@@ -282,7 +282,7 @@ function Lightbox({ m, list, onGo, onClose }: { m: Memory; list: Memory[]; onGo:
           {next && <button className="light-nav r" onClick={() => goTo(next)} aria-label="Next photo">›</button>}
         </figure>
         <div className="light-side">
-          <div className="page-eyebrow" style={{ fontSize: 10.5 }}>{prettyDate(d.day)} · {d.day.slice(0, 4)}</div>
+          <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>{prettyDate(d.day)} · {d.day.slice(0, 4)}</div>
           <label className="field light-cap"><span>Caption</span>
             <textarea className="ruled" rows={3} value={d.caption} placeholder="What was happening…" onChange={(e) => setD({ ...d, caption: e.target.value })} />
           </label>
@@ -442,7 +442,7 @@ function WriteSheet({ today, onClose }: { today: string; onClose: () => void }) 
 
   return (
     <dialog ref={ref} className="sheet cap-write" onClose={onClose} onCancel={(e) => { if (d.body.trim() && !sure) { e.preventDefault(); setSure(true); } }} aria-labelledby="cw-title">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>A letter to future Austin · {fullDate(today)}</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>A letter to future Austin · {fullDate(today)}</div>
       <label className="field"><span>On the envelope</span>
         <input id="cw-title" className="cw-title" value={d.title} placeholder="Open this when…" onChange={(e) => setD({ ...d, title: e.target.value })} autoFocus />
       </label>
@@ -534,7 +534,7 @@ function LetterSheet({ c, unseal, today, onClose }: { c: Capsule; unseal: boolea
         </div>
       ) : (
         <article className="letter">
-          <div className="page-eyebrow" style={{ fontSize: 10.5 }}>Written {fullDate(c.written)} · sealed {days} day{days === 1 ? '' : 's'}</div>
+          <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>Written {fullDate(c.written)} · sealed {days} day{days === 1 ? '' : 's'}</div>
           <h2 id="cl-title" className="letter-t">{c.title}</h2>
           <div className="letter-body">{c.body.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>
           <div className="sheet-actions">

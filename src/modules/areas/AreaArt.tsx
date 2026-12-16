@@ -383,7 +383,7 @@ export function AreaArt({ id, heat }: { id: AreaKey; heat: number }) {
   const stars = scene.rich ? STARS_RICH : STARS;
 
   return (
-    <svg className={`area-art aa-${id}`} viewBox={`0 0 ${W} ${H}`} aria-hidden data-phase={phase} data-season={season} data-holiday={hol ?? undefined}
+    <svg className={`area-art aa-${id}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden data-phase={phase} data-season={season} data-holiday={hol ?? undefined}
       style={{ '--heat': h, '--wall': light.wall, '--glow': light.glow } as CSSProperties}>
       <defs>
         {/* ---- sky and land, coloured by the light of day ---- */}

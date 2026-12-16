@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { carryOver, closeable, dayScore, daysLabel, describeDay, habitChain, habitsFor, historyStrip, mergeDayData, nextState, phase, scheduledOn, setIntentions, unusedStarters, withCarried } from './logic';
+import { carryOver, closeable, dayScore, dayToClose, daysLabel, describeDay, habitChain, habitsFor, historyStrip, mergeDayData, nextState, phase, scheduledOn, setIntentions, unusedStarters, withCarried } from './logic';
 import { STARTERS, type DayEntry, type Habit } from './types';
 
 const H = (p: Partial<Habit> = {}): Habit => ({ id: 'h1', name: 'Walk', days: [], createdAt: '2026-11-01', ...p });
@@ -132,5 +132,17 @@ describe('history, restore and sync', () => {
     expect(d.intentions).toEqual([{ area: 'writing', text: 'Ch 7', state: 'kept' }, { area: 'faith', text: 'Pray' }]);
     expect(d).toMatchObject({ well: 'Wrote', carry: 'more', closedAt: 'T' });
     expect(m.days['2026-11-20'].done).toEqual(['h1']);
+  });
+});
+
+describe('dayToClose', () => {
+  const lived: DayEntry = { intentions: [{ id: 'a', text: 'Write', state: 'kept' }], done: [] } as unknown as DayEntry;
+  it('closes the day just gone after midnight', () => {
+    expect(dayToClose(new Date(2026, 11, 16, 0, 40), { '2026-12-15': lived })).toBe('2026-12-15');
+  });
+  it('closes today once yesterday is sealed, blank, or it is past 4 AM', () => {
+    expect(dayToClose(new Date(2026, 11, 16, 0, 40), { '2026-12-15': { ...lived, closedAt: '2026-12-15T22:00:00' } })).toBe('2026-12-16');
+    expect(dayToClose(new Date(2026, 11, 16, 0, 40), {})).toBe('2026-12-16');
+    expect(dayToClose(new Date(2026, 11, 16, 4, 5), { '2026-12-15': lived })).toBe('2026-12-16');
   });
 });

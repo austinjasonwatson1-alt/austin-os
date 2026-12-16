@@ -315,3 +315,11 @@ describe('entered by hand', () => {
     expect(es).toMatchObject({ id: s.id, fp: s.fp, date: '2026-11-03', desc: 'HEB', cents: -6000, category: 'pets', manual: true });
   });
 });
+
+describe('catOf', () => {
+  it('reads an unknown category as Other instead of crashing', async () => {
+    const { catOf } = await import('./types');
+    expect(catOf('books').k).toBe('other');
+    expect(catOf('pets').label).toBe('Pets');
+  });
+});

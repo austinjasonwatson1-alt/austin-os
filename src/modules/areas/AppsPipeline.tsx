@@ -233,7 +233,7 @@ function ImportSheet({ file, onClose }: { file: { name: string; text: string }; 
 
   return (
     <dialog ref={ref} className="sheet ap-sheet" onClose={onClose} aria-labelledby="ap-imp-t">
-      <div className="page-eyebrow" style={{ fontSize: 10.5 }}>Import · Application Ledger</div>
+      <div className="page-eyebrow" style={{ fontSize: 'max(10.5px, var(--min-label))' }}>Import · Application Ledger</div>
       <h2 id="ap-imp-t" className="sheet-title">{done ? 'On the board.' : 'Bring your applications in'}</h2>
       <p className="sheet-src mono">{file.name}</p>
 

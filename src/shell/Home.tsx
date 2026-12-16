@@ -109,7 +109,7 @@ export default function Home() {
       <section className="hs-hero rise" style={rise(0)}>
         <div className="hs-copy">
           <div className="page-eyebrow">{date} <span className="hero-time">· {time}</span></div>
-          <h1 className="hero-title">{greeting(now.getHours())},<br /><em>{OWNER}.</em></h1>
+          <h1 className="hero-title">{greeting(now.getHours())},{' '}<br /><em>{OWNER}.</em></h1>
           <p className="hero-line">
             {loaded ? (mins > 0 ? `The cabin lamp is burning: ${fmtMins(mins)} today.` : 'The cabin is dark so far today.') : 'Walking up the trail…'}{' '}
             {building.length ? `${building.length} more building${building.length === 1 ? ' is' : 's are'} going up on the homestead.` : lineAround}
@@ -126,10 +126,11 @@ export default function Home() {
         </button>
       )}
 
+      {loaded && totalMins === 0 && shelfBooks.length === 0 && <StartHere />}
       <SafetyNudge />
       <KeeperNote />
       <TodayCard />
-      {(now.getMonth() === 11 && now.getDate() >= 15) || (now.getMonth() === 0 && now.getDate() <= 10) ? (
+      {totalMins > 0 && ((now.getMonth() === 11 && now.getDate() >= 15) || (now.getMonth() === 0 && now.getDate() <= 10)) ? (
         <button className="film-nudge rise" style={rise(1)} onClick={() => go('/film')}>
           <span className="fn-play" aria-hidden>▶</span>
           <span><b>Your {now.getMonth() === 11 ? now.getFullYear() : now.getFullYear() - 1}, as a film.</b><span className="dim"> The hours, the books, the trophies, in under a minute. Watch it, keep it, share it.</span></span>
@@ -245,6 +246,30 @@ export default function Home() {
 }
 
 /** One line for each building on Home. */
+/** A first visit: three doors in, instead of a homestead full of zeros. */
+function StartHere() {
+  const steps: [string, string, string, string][] = [
+    ['✎', 'Log your first minutes', 'Any writing, editing or reading counts. The cabin lamp lights.', '/cabin'],
+    ['☼', 'Set today', 'Pick what today is for. The Day keeps the whole-life streak.', '/day'],
+    ['⇪', 'Bring your old ledger in', 'Import a Ledger CSV or a backup; you see it before anything merges.', '/cabin/ledger'],
+  ];
+  return (
+    <section className="panel start-here rise" style={rise(1)} aria-label="Start here">
+      <p className="panel-t">Start here</p>
+      <div className="sh-steps">
+        {steps.map(([g, t, d, to], i) => (
+          <button key={to} className="sh-step" onClick={() => go(to)}>
+            <span className="sh-n mono" aria-hidden>{i + 1}</span>
+            <span className="sh-g" aria-hidden>{g}</span>
+            <span className="sh-t"><b>{t}</b><span className="dim">{d}</span></span>
+            <span className="go" aria-hidden>→</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function blurb(id: string, st: { items: { list: string; amount?: number; date: string; when?: string; stage?: string }[]; days: Record<string, Record<string, number>> }, today: string, todayAmt: number): string {
   if (id === 'office') { const c = jobClock(today); return `${Math.max(0, c.left)} days to March 1 · ${movesOn(st.days, today)} of 4 moves today`; }
   if (id === 'observatory') { const p = st.items.filter((i) => i.list === 'projects'); return p.length ? `${p.length} projects · ${p.filter((i) => i.stage === 'building').length} in the works` : 'Your workbench of builds'; }

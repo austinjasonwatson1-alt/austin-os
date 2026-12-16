@@ -63,7 +63,7 @@
 }
 .qadd span { font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1; }
 .qadd em { font-style: normal; font-family: var(--mono); font-size: 14px; color: var(--lamp); margin-right: 1px; }
-.qadd small { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--lamp); }
+.qadd small { font-family: var(--mono); font-size: max(10px, var(--min-label)); letter-spacing: .12em; text-transform: uppercase; color: var(--lamp); }
 .qadd:hover { background: linear-gradient(180deg, rgba(232, 168, 75, 0.26), rgba(232, 168, 75, 0.08)); box-shadow: 0 0 26px rgba(232, 168, 75, 0.22), inset 0 1px 0 rgba(255, 233, 190, 0.18); }
 .qadd:active { transform: translateY(1px) scale(.98); }
 .qadd:disabled { opacity: .5; cursor: default; }
@@ -112,7 +112,7 @@
 .lamp-core { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .lamp-mins { font-family: var(--display); font-weight: 700; font-size: 64px; line-height: 1; letter-spacing: -0.03em; text-shadow: 0 0 30px rgba(232, 168, 75, calc(var(--heat) * 0.6)); }
 .lamp-grade { font-size: 12px; font-weight: 700; letter-spacing: .22em; text-shadow: 0 1px 2px rgba(5, 7, 12, .9), 0 0 12px rgba(5, 7, 12, .8); text-transform: uppercase; margin-top: 8px; }
-.lamp-sub { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--bone-dim); text-shadow: 0 1px 2px rgba(5, 7, 12, .9); margin-top: 3px; }
+.lamp-sub { font-size: max(10px, var(--min-label)); letter-spacing: .2em; text-transform: uppercase; color: var(--bone-dim); text-shadow: 0 1px 2px rgba(5, 7, 12, .9); margin-top: 3px; }
 
 /* ---------- dashboard grid ---------- */
 .home-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 16px; }
@@ -125,7 +125,7 @@
 .week-plot, .tide-plot { position: relative; }
 .week-svg, .tide-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .week-ref { stroke: rgba(233, 228, 216, 0.13); stroke-dasharray: 2 5; }
-.week-ref-t { font-family: var(--mono); font-size: 10px; fill: var(--bone-faint); letter-spacing: .06em; }
+.week-ref-t { font-family: var(--mono); font-size: max(10px, var(--min-label)); fill: var(--bone-faint); letter-spacing: .06em; }
 .week-line { fill: none; stroke: rgba(246, 208, 140, 0.55); stroke-width: 1.5; stroke-dasharray: 1 0; filter: drop-shadow(0 0 4px rgba(232, 168, 75, .5)); }
 .week-day { font-family: var(--mono); font-size: 11.5px; fill: var(--bone-faint); letter-spacing: .1em; text-transform: uppercase; }
 .week-day.today { fill: var(--lamp); }
@@ -136,7 +136,7 @@
 .week-track { position: relative; height: 8px; border-radius: 99px; background: rgba(233, 228, 216, 0.06); margin-bottom: 20px; }
 .week-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; box-shadow: 0 0 14px currentColor; transition: width 1s cubic-bezier(.2, .7, .2, 1); }
 .week-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--panel-solid); border-radius: 2px; }
-.week-mark i { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--bone-faint); }
+.week-mark i { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); font-style: normal; font-family: var(--mono); font-size: max(10px, var(--min-label)); color: var(--bone-faint); }
 
 /* tiles */
 .tile { position: relative; overflow: hidden; }
@@ -152,8 +152,8 @@
 
 /* tide */
 .tide-line { fill: none; stroke: var(--lamp); stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(232, 168, 75, .45)); }
-.tide-ref-t { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; }
-.tide-month { font-family: var(--mono); font-size: 10.5px; fill: var(--bone-faint); letter-spacing: .08em; text-transform: uppercase; }
+.tide-ref-t { font-family: var(--mono); font-size: max(10.5px, var(--min-label)); letter-spacing: .06em; }
+.tide-month { font-family: var(--mono); font-size: max(10.5px, var(--min-label)); fill: var(--bone-faint); letter-spacing: .08em; text-transform: uppercase; }
 .tide-cross { stroke: rgba(233, 228, 216, .25); stroke-width: 1; }
 .tide-now { fill: var(--lamp); stroke: var(--panel-solid); stroke-width: 2; filter: drop-shadow(0 0 6px var(--lamp)); }
 .tide-hov { fill: var(--bone); stroke: var(--panel-solid); stroke-width: 2; }
@@ -190,7 +190,7 @@
 .planned li { display: inline-flex; gap: 7px; align-items: center; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); font-size: 12.5px; color: var(--bone-faint); }
 .planned li span { color: var(--bone-dim); }
 
-.home-foot { font-size: 10.5px; letter-spacing: .06em; margin-top: 18px; line-height: 1.7; }
+.home-foot { font-size: max(10.5px, var(--min-label)); letter-spacing: .06em; margin-top: 18px; line-height: 1.7; }
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 1100px) {
