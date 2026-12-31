@@ -15,7 +15,6 @@ const PRESETS: { kind: Ask; label: string; you: string }[] = [
   { kind: 'morning', label: 'Today’s note', you: 'Where do I stand today?' },
   { kind: 'week', label: 'Look at my weeks', you: 'What patterns do you see in my weeks?' },
   { kind: 'craft', label: 'Craft help on a chapter', you: '' },
-  { kind: 'query', label: 'Critique my query letter', you: 'Here’s my query letter.' },
 ];
 
 /** The Keeper: ask the mentor who has read the whole homestead. */
@@ -37,7 +36,6 @@ export default function KeeperPage() {
   const [q, setQ] = useState('');
   const [mode, setMode] = useState<Ask>('free');
   const [chapter, setChapter] = useState('');
-  const [letter, setLetter] = useState('');
 
   const run = (kind: Ask, you: string, extra: Parameters<typeof k.ask>[1] = {}) => k.send(kind, you, extra);
   const chapters = mss.manuscripts.flatMap((m) => m.chapters.map((c, i) => ({ key: `${m.id}/${c.id}`, label: `${m.title} · ${i + 1}. ${c.title}`, title: c.title })));
@@ -65,7 +63,7 @@ export default function KeeperPage() {
           <div className="keeper-presets rise" style={rise(1)}>
             {PRESETS.map((p) => (
               <button key={p.kind} className={mode === p.kind ? 'kp on' : 'kp'} disabled={busy}
-                onClick={() => (p.kind === 'craft' || p.kind === 'query' ? setMode(p.kind) : void run(p.kind, p.you))}>{p.label}</button>
+                onClick={() => (p.kind === 'craft' ? setMode(p.kind) : void run(p.kind, p.you))}>{p.label}</button>
             ))}
           </div>
 
@@ -83,12 +81,6 @@ export default function KeeperPage() {
                 setMode('free');
                 void run('craft', `Help me with “${c.title}”.`, { chapterTitle: c.title, chapterText: drafts.drafts[chapter]?.text });
               }}>Ask</button>
-            </div>
-          )}
-          {mode === 'query' && (
-            <div className="panel keeper-form">
-              <label className="field"><span>Your query letter</span><textarea className="ruled" rows={10} value={letter} onChange={(e) => setLetter(e.target.value)} /></label>
-              <button className="btn primary sm" disabled={!letter.trim() || busy} onClick={() => { setMode('free'); void run('query', 'Here’s my query letter. Be honest.', { query: letter }); }}>Critique it</button>
             </div>
           )}
 

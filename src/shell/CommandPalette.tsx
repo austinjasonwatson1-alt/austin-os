@@ -51,7 +51,7 @@ export function CommandPalette() {
       nav('/film', 'The year as a film', 'video share wrapped recap movie year end'),
       nav('/library', 'Library of You', 'archive journal months memories'),
       nav('/records', 'Hall of Records', 'trophies achievements bests milestones records'),
-      nav('/keeper', 'The Keeper', 'ai mentor ask help coach query letter craft'),
+      nav('/keeper', 'The Keeper', 'ai mentor ask help coach craft'),
       nav('/settings', 'Settings', 'reminders notifications siri shortcuts cloud sync phone'),
       nav('/cabin', "The Writer's Cabin", 'writing dashboard'),
       ...MODULES.filter((m) => m.component).map((m) => nav(m.path, m.name, m.blurb)),
