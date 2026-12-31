@@ -10,6 +10,8 @@ import { mergeDayData } from '../modules/day/logic';
 import { mergeSchedule } from '../modules/schedule/logic';
 import type { ScheduleData } from '../modules/schedule/types';
 import type { DayData } from '../modules/day/types';
+import { mergePlanner } from '../modules/planner/logic';
+import type { PlannerData } from '../modules/planner/types';
 
 type Obj = Record<string, unknown>;
 type WithId = { id: string } & Obj;
@@ -120,6 +122,7 @@ const MERGERS: Record<string, (l: Obj, r: Obj) => Obj> = {
   'ideas.v1': (l, r) => ({ ...l, ideas: unionById(arr<WithId & { updated?: string }>(l.ideas), arr<WithId & { updated?: string }>(r.ideas), (a, b) => (String(b.updated ?? '') > String(a.updated ?? '') ? b : a)) }),
   'day.v1': (l, r) => mergeDayData(l as Partial<DayData>, r as Partial<DayData>) as unknown as Obj,
   'schedule.v1': (l, r) => mergeSchedule(l as Partial<ScheduleData>, r as Partial<ScheduleData>) as Obj,
+  'planner.v1': (l, r) => mergePlanner(l as Partial<PlannerData>, r as Partial<PlannerData>) as unknown as Obj,
   'refs.v1': (l, r) => ({ ...l, scenes: unionById(arr<WithId>(l.scenes), arr<WithId>(r.scenes), newerEdit) }),
   'review.v1': (l, r) => {
     const reviews: Obj = { ...(isObj(r.reviews) ? r.reviews : {}) };

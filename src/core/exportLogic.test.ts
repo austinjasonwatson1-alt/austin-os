@@ -50,6 +50,18 @@ describe('plain-file export', () => {
   });
 });
 
+describe('the week export', () => {
+  it('writes agreed weeks, the shape and the inbox', () => {
+    const plan = { monday: '2027-02-01', from: '2027-02-01', priorities: { book: { text: 'Revise chapter 7', done: true, sessions: [{ date: '2027-02-01', minutes: 60, at: '06:00' }] } }, asked: [], floor: 'One sitting with the book.', parked: [], dates: [] };
+    const f = exportFiles({ 'planner.v1': { shape: { screensOff: '21:30', answered: {} }, plans: { '2027-02-01': plan }, draft: null, inbox: [{ id: 'a', text: 'File taxes', added: '2027-02-02' }, { id: 'b', text: 'Taken on', added: '2027-02-02', planned: '2027-02-01' }] } }, '{}', '2027-02-08');
+    expect(f['life/weekly-plans.md']).toContain('1. Book: Revise chapter 7');
+    expect(f['life/weekly-plans.md']).toContain('Mon: Book 6am');
+    expect(f['life/weekly-plans.md']).toContain('Done: Revise chapter 7');
+    expect(f['life/week-shape.md']).toContain('**Screens off:** 9:30 pm');
+    expect(f['life/inbox.md']).toBe('# Inbox\n\n- File taxes (2027-02-02)\n');
+  });
+});
+
 describe('backup health', () => {
   const now = Date.parse('2026-11-22T12:00:00Z');
   const ago = (d: number) => new Date(now - d * 86_400_000).toISOString();

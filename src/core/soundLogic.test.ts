@@ -38,8 +38,9 @@ describe('soundscape scenes', () => {
   });
 });
 
-describe('the schedule', () => {
-  it('is a calm room', () => {
+describe('the schedule and the week', () => {
+  it('are calm rooms', () => {
+    expect(sceneFor('/week', { weather: null, phase: 'night', season: 'winter' }).label).toBe('A calm room');
     expect(sceneFor('/schedule', { weather: null, phase: 'day', season: 'summer' }).label).toBe('A calm room');
   });
 });

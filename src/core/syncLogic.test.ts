@@ -201,6 +201,18 @@ describe('the schedule syncs', () => {
   });
 });
 
+describe('the week syncs', () => {
+  it('takes the approval made on the other device, and drops a removed inbox item', () => {
+    const shape = { answered: {} };
+    const local = { 'planner.v1': { shape, plans: {}, draft: { monday: 'm' }, draftAt: '1', inbox: [{ id: 'x', text: 'X' }, { id: 'y', text: 'Y' }] } };
+    const remote = { 'planner.v1': { shape, plans: { m: { monday: 'm', edited: '2' } }, draft: null, draftAt: '2', inbox: [{ id: 'y', text: 'Y' }] }, 'sync.deleted': { 'planner.v1': { x: '2' } } };
+    const out = syncMerge(local, remote) as Record<string, { plans: object; draft: unknown; inbox: { id: string }[] }>;
+    expect(out['planner.v1'].draft).toBeNull();
+    expect(Object.keys(out['planner.v1'].plans)).toEqual(['m']);
+    expect(out['planner.v1'].inbox.map((i) => i.id)).toEqual(['y']);
+  });
+});
+
 describe('closed years sync', () => {
   it('keeps the newest edit of a year, fills its blanks, and keeps years only one side has', () => {
     const local = { 'review.v1': { reviews: {}, years: { 2026: { best: 'old best', word: 'Steady', edited: '2026-12-20T10:00:00Z' } } } };

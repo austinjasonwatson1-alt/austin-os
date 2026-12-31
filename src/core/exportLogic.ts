@@ -4,6 +4,9 @@
  * JSON that Austin OS itself restores from. Pure: builds the file list; the shell zips it.
  */
 
+import { openInbox, planText, shapeText } from '../modules/planner/logic';
+import type { InboxItem, WeekPlan, WeekShape } from '../modules/planner/types';
+
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const arr = <T = Obj>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
@@ -99,6 +102,15 @@ CSV files open in Excel, Numbers or Google Sheets. Markdown (.md) files are plai
     const weeks = obj(sc.weeks);
     const wk = Object.keys(weeks).sort().map((w) => [w, arr(weeks[w]).filter((t) => !t.gone)] as const).filter(([, ts]) => ts.length);
     if (wk.length) f['life/weekly-tasks.md'] = `# Weekly tasks\n\n${wk.map(([w, ts]) => `## Week of ${w}\n\n${ts.map((t) => `- [${t.done ? 'x' : ' '}] ${str(t.text)}`).join('\n')}\n`).join('\n')}`;
+  }
+  if (has('planner.v1')) {
+    const p = obj(dump['planner.v1']);
+    const plans = obj(p.plans);
+    const weeks = Object.keys(plans).sort().reverse().map((w) => { const x = plans[w] as WeekPlan; const done = Object.values(x.priorities ?? {}).filter((k) => k?.done).map((k) => k!.text); return `${planText(x)}${done.length ? `\nDone: ${done.join('; ')}\n` : ''}`; });
+    if (weeks.length) f['life/weekly-plans.md'] = weeks.join('\n---\n\n');
+    if (isObj(p.shape) && isObj(p.shape.answered)) f['life/week-shape.md'] = shapeText(p.shape as unknown as WeekShape);
+    const inbox = openInbox(arr<InboxItem>(p.inbox));
+    if (inbox.length) f['life/inbox.md'] = `# Inbox\n\n${inbox.map((i) => `- ${str(i.text)} (${str(i.added)})`).join('\n')}\n`;
   }
   if (has('refs.v1')) {
     const scenes = arr(obj(dump['refs.v1']).scenes);
