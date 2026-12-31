@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, historyFrom, keepChat, keeperError, replyBlocks } from './logic';
+import { askPrompt, briefing, DEFAULT_ALLOW, fallbackRejected, historyFrom, keepChat, keeperError, KEEPER_SYSTEM, replyBlocks } from './logic';
 import { DEFAULT_PUB } from '../pub/types';
 
 const data = {
@@ -164,5 +164,13 @@ describe('the year letter', () => {
     expect(p).toContain('closes 2026');
     expect(p).toContain('finishing act one');
     expect(p).toContain('2027');
+  });
+});
+
+describe('the query package is Austin’s own', () => {
+  it('is a standing rule for every question, and leaves chapters alone', () => {
+    expect(KEEPER_SYSTEM).toMatch(/the query letter, synopsis, bio and the personal lines/);
+    expect(KEEPER_SYSTEM).toMatch(/never write, rewrite, edit, critique/);
+    expect(KEEPER_SYSTEM).toMatch(/Chapters and craft are not covered/);
   });
 });
