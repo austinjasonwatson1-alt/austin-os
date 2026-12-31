@@ -72,3 +72,11 @@ Dark, moody, space-and-cabin. Palette lives in CSS variables in `src/styles/glob
 - Confirmations use `askConfirm(text, { yes, danger })` from `shell/Confirm.tsx` (a styled dialog), never `window.confirm`.
 - The Day: in the evening the close comes first; between midnight and 4 AM `dayToClose` closes the day just gone. "vs last week" while a week runs compares the same days of last week (`partial`), on the Review and the Compass.
 - `npm run smoke` also fails on "NaN", "Invalid Date", "undefined" or "[object Object]" on screen. Money categories go through `catOf` (unknown → Other).
+
+## The revision engine (the book, not the app)
+- **`writing/` is private and git-ignored, because this repo is public.** Never commit it, never `git add -f` it, and never put plot, character names or quotes in code, tests, skills or commit messages. Anything specific to a book goes in that book's `revision-notes.md`.
+- Never edit a manuscript, by any method, and never write prose meant for the book.
+- Book folder: `writing/the-life-i-deserve/` holds `manuscript/` (plain text exports; the newest is read), `beta-feedback/`, `reports/` (generated, dated), `story-facts.md`, `fix-list.md`, `status.md`, `revision-notes.md`. House rules: `writing/editorial-standards.md`.
+- `/continuity` (`.claude/skills/continuity/SKILL.md`) reads every chapter in order, keeps the working record and reports contradictions, errors first.
+- `tools/revision/` (Python, standard library only): `chapters.py` splits the export into `P1-C05` chapters, `mentions.py` counts names, dates, looks and any word, `check_report.py` proves every quote and that every chapter was read. `book.py` is shared. Tests use invented text only: `python3 tools/revision/test_revision.py`.
+- Built in four phases with a stop after each: 1 continuity (built), 2 `/feedback`, 3 `/fix-plan`, 4 `/check-chapter`.
