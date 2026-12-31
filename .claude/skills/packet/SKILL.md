@@ -1,6 +1,6 @@
 ---
 name: packet
-description: Prepare the query checklist for one literary agent. Rechecks the agent's requirements live, gathers sourced facts, counts the materials and lists warnings. Use for "/packet <agent>", "prep Weed", or "recheck Ludwig before I send".
+description: Prepare the query checklist for one literary agent. Rechecks the agent's requirements live, gathers sourced facts, counts the materials and lists warnings. Use for "/packet <agent>", "prep the next agent", or "recheck this one before I send".
 argument-hint: <agent name or id>
 ---
 

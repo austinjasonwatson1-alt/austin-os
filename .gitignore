@@ -5,4 +5,4 @@ dist
 
 # Query data is private and this repo is public. `querying` is a link to the private
 # austin-querying repo beside this one; if it ever becomes a real folder, ignore it.
-querying/
+/querying/
