@@ -47,6 +47,14 @@ class Splitting(unittest.TestCase):
         self.assertEqual([c.id for c in chapters], ['P1-C01', 'P1-C02', 'P2-C01', 'P2-C02'])
         self.assertTrue(any('restarts' in w for w in warnings))
 
+    def test_named_and_unnumbered_chapters(self):
+        heads = ['Wren 1', 'Wren 2: Later', 'The Hearing', 'Wren 3', 'Wren: Last Day', 'Otto: Long After']
+        t = f'Part One: Otto\n\nChapter 1\n\nRoute 9\n\n{BODY}\n\nPart Two: Wren\n\n' + '\n\n'.join(f'{h}\n\n{BODY}' for h in heads)
+        _, chapters, *_ , warnings = parse(t, ['The Hearing', 'Wren: Last Day', 'Otto: Long After'])
+        self.assertEqual([c.id for c in chapters], ['P1-C01'] + [f'P2-C0{n}' for n in range(1, 7)])
+        self.assertEqual([c.pov for c in chapters], ['Otto', 'Wren', 'Wren', '', 'Wren', 'Wren', 'Otto'])
+        self.assertEqual(warnings, [])
+
     def test_prologue_epilogue(self):
         t = f'Prologue\n\n{BODY}\n\nPart One\n\nChapter 1\n\n{BODY}\n\nEpilogue\n\n{BODY}'
         self.assertEqual(ids(t), ['P0-PRO', 'P1-C01', 'P1-EPI'])

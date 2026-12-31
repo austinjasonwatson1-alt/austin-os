@@ -31,7 +31,7 @@ They tell you what to watch for. They are not evidence: a finding rests on the m
 
     python3 tools/revision/chapters.py list --report
 
-This makes `BOOK/reports/<today>-continuity/` (the report folder) and saves `chapters.md` in it. Read "Check these". If chapters look missed, doubled or misread, sort that out with Austin before reading on. If today's folder already holds a `read-log.md` and the same fingerprint, a run was interrupted: read the records and go on from the first chapter not in the log.
+This makes `BOOK/reports/<today>-continuity/` (the report folder) and saves `chapters.md` in it. Read "Check these". Chapter headings with no number ("The Long Night") go in `BOOK/headings.txt`, one to a line, exactly as the book prints them; make the list again after adding any. If chapters still look missed, doubled or misread, sort that out with Austin before reading on. If today's folder already holds a `read-log.md` and the same fingerprint, a run was interrupted: read the records and go on from the first chapter not in the log.
 
 ## 2. Read every chapter, in order
 

@@ -37,6 +37,7 @@ PART_ORD = re.compile(rf'^(?:the\s+)?(?P<num>{"|".join(ORDINALS)})\s+part{_TITLE
 CHAPTER = re.compile(rf'^chapter\s+(?P<num>{_NUM}){_TITLE}$', re.I)
 SPECIAL = re.compile(rf'^(?P<kind>prologue|epilogue|interlude){_TITLE}$', re.I)
 BARE = re.compile(rf'^(?P<num>{_NUM}){_TITLE}$', re.I)
+NAMED = re.compile(rf'^(?!Chapter|Part|Book)(?P<name>[A-Z][a-z\u2019\']+)\s+(?P<num>\d{{1,3}}){_TITLE}$')  # "Wren 4", "Wren 11: Later"
 SPECIAL_ID = {'prologue': 'PRO', 'epilogue': 'EPI', 'interlude': 'INT'}
 
 
@@ -139,11 +140,14 @@ def _match(pattern, t):
     return (number(m['num']), title) if number(m['num']) and words(title) <= 10 else None
 
 
-def _headings(lines):
+def _headings(lines, extra=()):
     """Every (line index, kind, number, title). Word exports have no blank lines, so none are required."""
     text = [clean(l) for l in lines]
     named = any(CHAPTER.match(t) for t in text)
     has_parts = any(PART.match(t) or PART_ORD.match(t) for t in text)
+    # "Wren 1" counts as a heading only if "Wren 2" is there too, so a line such as "Route 9" does not.
+    seen = {(m['name'], int(m['num'])) for m in map(NAMED.match, text) if m}
+    listed = {clean(x).casefold() for x in extra if clean(x)}
     found, expect = [], 1
     for i, t in enumerate(text):
         if not t or len(t) > 110:
@@ -152,6 +156,13 @@ def _headings(lines):
         if m:
             found.append((i, 'part', *m))
             expect = 1
+            continue
+        if t.casefold() in listed:
+            found.append((i, 'unnumbered', None, t))
+            continue
+        m = NAMED.match(t)
+        if m and ((m['name'], int(m['num']) - 1) in seen or (m['name'], int(m['num']) + 1) in seen):
+            found.append((i, 'chapter', int(m['num']), f"{m['name']}: {m['title'] or ''}"))
             continue
         m = SPECIAL.match(t)
         if m and words(m['title'] or '') <= 10:
@@ -187,9 +198,9 @@ def _first(lines, body, end):
     return ''
 
 
-def parse(text):
+def parse(text, extra=()):
     lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
-    heads, warnings = _headings(lines), []
+    heads, warnings = _headings(lines, extra), []
 
     def body_words(k):
         stop = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
@@ -213,13 +224,14 @@ def parse(text):
     has_parts = any(h[1] == 'part' for h in heads)
     first_part = next((h[2] for h in heads if h[1] == 'part'), 1)
     part = 0 if has_parts and first_part <= 1 else 1
-    prev, raw, heading_words, interludes = 0, [], 0, {}
+    prev, plain, raw, heading_words, interludes, narrator = 0, 0, [], 0, {}, {}
     for k, (i, kind, n, title) in enumerate(heads):
         stop = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
         if kind == 'part':
             if n != part + 1:
                 warnings.append(f'Line {i + 1}: Part {n} follows Part {part}.')
-            part, prev = n, 0
+            part, prev, plain = n, 0, 0
+            narrator[part] = next(iter(_names(title, lines, i + 1, i)), '')
             heading_words += words(lines[i])
             under = words('\n'.join(lines[i + 1:stop]))
             if under:
@@ -228,12 +240,16 @@ def parse(text):
             continue
         if kind == 'chapter':
             if not has_parts and n == 1 and prev > 1:
-                part += 1
+                part, plain = part + 1, 0
                 warnings.append(f'Line {i + 1}: numbering restarts with no Part heading; treated as Part {part}.')
             elif n != prev + 1:
                 warnings.append(f'Line {i + 1}: Chapter {n} follows Chapter {prev} in Part {part}. A heading may be missing, repeated or misread.')
             prev = n
-            cid = f'P{part}-C{n:02d}'
+            cid = f'P{part}-C{n + plain:02d}'
+        elif kind == 'unnumbered':
+            # A chapter with a title and no number takes the next place in its part.
+            plain += 1
+            cid = f'P{part}-C{prev + plain:02d}'
         else:
             cid = f'P{part}-{SPECIAL_ID[kind]}'
             if kind == 'interlude':
@@ -245,8 +261,10 @@ def parse(text):
         heading_words += words(lines[i])
         raw.append((cid, part, n, clean(lines[i]), title, i + 1, i + 2, stop))
 
-    # A name is the narrator only if it heads more than one chapter; a one-off is just a title.
+    # A name is the narrator only if it heads more than one chapter or part; a one-off is just a title.
     seen = {}
+    for name in narrator.values():
+        seen[name] = seen.get(name, 0) + 1
     for r in raw:
         for name in set(_names(r[4], lines, r[6], r[7])):
             seen[name] = seen.get(name, 0) + 1
@@ -258,8 +276,13 @@ def parse(text):
         if count < 100:
             warnings.append(f'{cid} has only {count} words. Is the heading real?')
         pov = next((name.title() for name in _names(title, lines, body, end) if seen[name] > 1), '')
+        if not pov and n and seen.get(narrator.get(part), 0) > 1:
+            pov = narrator[part].title()
         chapters.append(Chapter(cid, part, n, heading, title, pov,
                                 start, body, end, count, body_text))
+    usual = sorted(c.words for c in chapters)[len(chapters) // 2]
+    warnings += [f'{c.id} has {c.words:,} words, far more than usual. A heading without a number may be hiding in it; '
+                 'if so, add that heading to headings.txt in the book folder.' for c in chapters if c.words > 3.5 * usual and len(chapters) > 3]
     total = words('\n'.join(lines))
     outside = total - heading_words - sum(c.words for c in chapters)
     if outside > 250:
@@ -273,5 +296,8 @@ def load(book=DEFAULT_BOOK, file=None):
     else:
         path, others = newest(Path(book) / 'manuscript')
     raw = path.read_bytes()
-    lines, chapters, total, outside, heading_words, warnings = parse(decode(raw))
+    # Optional: headings that have no number, one to a line, exactly as the book prints them.
+    listed = Path(book) / 'headings.txt'
+    extra = listed.read_text(encoding='utf-8-sig').splitlines() if listed.exists() else ()
+    lines, chapters, total, outside, heading_words, warnings = parse(decode(raw), extra)
     return Book(path, others, hashlib.sha256(raw).hexdigest(), lines, chapters, total, outside, heading_words, warnings)

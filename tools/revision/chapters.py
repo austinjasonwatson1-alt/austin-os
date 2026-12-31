@@ -39,7 +39,7 @@ def table(b):
 
 def against_second_draft(b, parts):
     old = SECOND_DRAFT
-    now = [sum(1 for c in cs if c.num) for p, cs in parts.items() if p]
+    now = [sum(1 for c in cs if '-C' in c.id) for p, cs in parts.items() if p]
     diff = b.total - old['words']
     out = ['', '## Against the second draft', '',
            f'- Chapters: {", ".join(map(str, now))} now; {", ".join(map(str, old["parts"]))} then.',
