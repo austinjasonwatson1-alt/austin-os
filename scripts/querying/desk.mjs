@@ -45,7 +45,8 @@ export function differences(desk, file) {
     const got = mine.get(want.id);
     if (!got) { out.push(`${want.id}: missing from agents.json`); continue; }
     for (const k of new Set([...Object.keys(want), ...Object.keys(got)])) {
-      if (k === 'checked' && !(k in want)) continue;
+      // Added here, after the desk: when it was last checked, and what the live recheck found.
+      if (['checked', 'recheck'].includes(k) && !(k in want)) continue;
       if (!isDeepStrictEqual(want[k], got[k])) out.push(`${want.id}: "${k}" differs`);
     }
   }

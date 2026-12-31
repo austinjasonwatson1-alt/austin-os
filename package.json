@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke.cjs",
     "query:import": "node scripts/querying/import.mjs",
-    "query:check": "node scripts/querying/check.mjs"
+    "query:check": "node scripts/querying/check.mjs",
+    "query:packet": "node scripts/querying/make-packet.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",
