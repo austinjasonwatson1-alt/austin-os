@@ -208,3 +208,19 @@
   .cy-letter { padding: 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .cy-letter.writing .reply > :last-child::after { animation: none; } .cy-lamps i { transition: none; } }
+.yr-vs { font-size: max(11px, var(--min-label)); letter-spacing: .06em; color: var(--bone-dim); }
+.cy-carry { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.cy-carry li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(10, 13, 21, .5); }
+.cy-carry li.on { border-color: rgba(232, 168, 75, .3); }
+.cy-carry li.v-drop .cy-carry-t { color: var(--bone-faint); text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .25); }
+.cy-carry-k { font-size: max(10px, var(--min-label)); letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); }
+.cy-carry-t { min-width: 0; overflow-wrap: anywhere; }
+.cy-carry-acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.cy-carry-acts b { font-size: max(11px, var(--min-label)); letter-spacing: .1em; text-transform: uppercase; color: var(--lamp); }
+.cy-carry-edit { grid-column: 2 / -1; display: flex; gap: 6px; }
+.cy-carry-edit input { flex: 1; min-width: 0; }
+@media (max-width: 600px) {
+  .cy-carry li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .cy-carry-acts { justify-content: flex-start; }
+  .cy-carry-edit { grid-column: auto; flex-wrap: wrap; }
+}

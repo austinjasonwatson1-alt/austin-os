@@ -131,6 +131,8 @@ describe('goals sync', () => {
     const out = syncMerge({ 'goals.v1': { goals: [{ id: 'g-1' }], milestones: [] } }, { 'goals.v1': { goals: [{ id: 'g-2' }], milestones: [{ id: 'ms-1' }] } }) as Record<string, { goals: unknown[]; milestones: unknown[] }>;
     expect(out['goals.v1'].goals).toHaveLength(2);
     expect(out['goals.v1'].milestones).toHaveLength(1);
+    const ci = syncMerge({ 'goals.v1': { goals: [], milestones: [], checkins: { '2027-Q1': { goals: { a: { state: 'on' } }, edited: '2' } } } }, { 'goals.v1': { goals: [], milestones: [], checkins: { '2026-Q4': { goals: {}, edited: '1' } } } }) as Record<string, { checkins: Record<string, unknown> }>;
+    expect(Object.keys(ci['goals.v1'].checkins).sort()).toEqual(['2026-Q4', '2027-Q1']);
   });
 });
 
@@ -198,6 +200,18 @@ describe('the schedule syncs', () => {
     const out = syncMerge({ 'schedule.v1': { settings: {}, days: { d: { labels: {}, done: [0], edited: '1' } }, weeks: {}, repeat: {} } }, { 'schedule.v1': { days: { d: { labels: {}, done: [0, 1], edited: '2' } }, weeks: { w: [{ id: 'x', text: 'X' }] } } }) as Record<string, { days: Record<string, { done: number[] }>; weeks: Record<string, unknown[]> }>;
     expect(out['schedule.v1'].days.d.done).toEqual([0, 1]);
     expect(out['schedule.v1'].weeks.w).toHaveLength(1);
+  });
+});
+
+describe('the week syncs', () => {
+  it('takes the approval made on the other device, and drops a removed inbox item', () => {
+    const shape = { answered: {} };
+    const local = { 'planner.v1': { shape, plans: {}, draft: { monday: 'm' }, draftAt: '1', inbox: [{ id: 'x', text: 'X' }, { id: 'y', text: 'Y' }] } };
+    const remote = { 'planner.v1': { shape, plans: { m: { monday: 'm', edited: '2' } }, draft: null, draftAt: '2', inbox: [{ id: 'y', text: 'Y' }] }, 'sync.deleted': { 'planner.v1': { x: '2' } } };
+    const out = syncMerge(local, remote) as Record<string, { plans: object; draft: unknown; inbox: { id: string }[] }>;
+    expect(out['planner.v1'].draft).toBeNull();
+    expect(Object.keys(out['planner.v1'].plans)).toEqual(['m']);
+    expect(out['planner.v1'].inbox.map((i) => i.id)).toEqual(['y']);
   });
 });
 

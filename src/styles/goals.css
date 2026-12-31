@@ -247,3 +247,28 @@
   .gp-act .btn { min-height: 36px; }
   .gl-fields .sheet-actions .btn { min-height: 42px; }
 }
+
+/* ---------- the quarterly check-in ---------- */
+.gl-check { display: grid; gap: 14px; border-color: rgba(232, 168, 75, .32); background: radial-gradient(80% 120% at 100% 0%, rgba(232, 168, 75, .1), transparent 60%), var(--panel); }
+.gl-check-h { display: flex; justify-content: space-between; gap: 14px; align-items: start; }
+.gl-check-h .dim { margin: 4px 0 0; font-size: 14px; }
+.gl-check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gl-check-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid var(--line); border-left: 3px solid var(--ac); background: rgba(10, 13, 21, .5); }
+.gl-check-t { display: flex; gap: 10px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+.gl-check-t i { font-style: normal; color: var(--ac); }
+.gl-check-states { display: flex; gap: 4px; flex-wrap: wrap; }
+.gl-check-states button { font: inherit; font-family: var(--mono); font-size: max(10.5px, var(--min-label)); letter-spacing: .06em; padding: 6px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--bone-dim); cursor: pointer; }
+.gl-check-states button:hover { color: var(--bone); border-color: rgba(255, 255, 255, .25); }
+.gl-check-states button.on { color: #1a1206; background: var(--lamp); border-color: var(--lamp); }
+.st-behind .gl-check-states button.on { background: var(--warn); border-color: var(--warn); }
+.st-done .gl-check-states button.on { background: var(--good); border-color: var(--good); }
+.st-drop .gl-check-states button.on { background: var(--bone-faint); border-color: var(--bone-faint); }
+.gl-check-note { grid-column: 1 / -1; font-size: 14px; }
+.gl-check-line { font-family: var(--serif); font-style: italic; font-size: 17px; }
+@media (max-width: 700px) {
+  .gl-check-list li { grid-template-columns: minmax(0, 1fr); }
+  .gl-check-note, .gl-check-line { font-size: 16px; }
+}
+.gl-check-h .btn { white-space: nowrap; }

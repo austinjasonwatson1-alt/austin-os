@@ -12,7 +12,7 @@ import { reviewWeek } from '../modules/review/logic';
 import { useReview } from '../modules/review/store';
 import { go } from './router';
 import { AREA_STORES } from '../modules/areas/store';
-import { jobClock, movesOn, upcomingInterviews } from '../modules/areas/jobLogic';
+import { hiredOf, jobClock, movesOn, upcomingInterviews } from '../modules/areas/jobLogic';
 import { hearthGlance } from '../modules/areas/logic';
 import { useKennel } from '../modules/kennel/store';
 import { kennelWalkMinutes } from '../modules/kennel/logic';
@@ -26,10 +26,11 @@ function wholeLife(today: string) {
   for (const w of k.walks) walks[w.date] = kennelWalkMinutes(k, w.date);
   const x: LifeInput = { ledger: useLedger.getState().days, chapel: useChapel.getState().days, office: office.days, observatory: AREA_STORES.observatory.getState().days, forge: AREA_STORES.forge.getState().days, hearth: hearth.days, walks };
   const s = lifeStreak(x, today);
+  const hired = Boolean(hiredOf(office.items));
   const g = hearthGlance(hearth.items, hearth.days, today, mondayOf(today));
   const day = useDay.getState();
   return {
-    jobDaysLeft: jobClock(today).left, movesToday: movesOn(office.days, today), nextDate: g.next, interview: upcomingInterviews(office.items, today)[0] ?? null,
+    hired, jobDaysLeft: jobClock(today).left, movesToday: movesOn(office.days, today), nextDate: g.next, interview: upcomingInterviews(office.items, today)[0] ?? null,
     tendedToday: s.today.length, lifeStreak: s.current,
     dayClosed: day.loaded ? Boolean(day.days[today]?.closedAt) : undefined,
   };

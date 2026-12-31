@@ -141,3 +141,6 @@
 /* Words written: a dashed tally row under the categories; it never counts toward the day. */
 .drow.words { margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
 .drow.words .drow-n small { display: block; font-size: max(9px, var(--min-label)); letter-spacing: .08em; color: var(--bone-faint); text-transform: none; }
+.ledger-vs { margin: 2px 0 0; font-size: max(10.5px, var(--min-label)); letter-spacing: .06em; color: var(--bone-dim); }
+.ledger-vs b { font-weight: 600; } .ledger-vs .up { color: var(--good); } .ledger-vs .down { color: var(--warn); }
+@media (max-width: 860px) { .ledger-vs { grid-column: 1 / -1; } }

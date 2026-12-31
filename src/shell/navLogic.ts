@@ -19,7 +19,7 @@ export const ROOM_SETS: RoomSet[] = [
     { path: '/cabin/editorial', label: 'Editorial Vault', glyph: '✎' }, { path: '/cabin/marketing', label: 'Outreach', glyph: '◎' },
   ] },
   { id: 'day', label: 'The Day', tabs: [
-    { path: '/day', label: 'Today', glyph: '☼' }, { path: '/schedule', label: 'The schedule', glyph: '◷' },
+    { path: '/day', label: 'Today', glyph: '☼' }, { path: '/week', label: 'The week', glyph: '☾' }, { path: '/schedule', label: 'The schedule', glyph: '◷' },
   ] },
   { id: 'shelf', label: 'The Shelf', tabs: [
     { path: '/cabin/shelf', label: 'Books', glyph: '▥' }, { path: '/cabin/scenes', label: 'The Scene Library', glyph: '❝' },

@@ -5,7 +5,7 @@ import { season, skyPhase, type Phase, type Season } from '../core/skyLogic';
 import { usePub } from '../modules/pub/store';
 import { areaHeat, areaMinutes, money, moneyYear } from '../modules/areas/logic';
 import { AREA_STORES } from '../modules/areas/store';
-import { jobClock, movesOn } from '../modules/areas/jobLogic';
+import { hiredOf, jobClock, movesOn } from '../modules/areas/jobLogic';
 import { AREA_CONFIGS, OBSERVATORY, OFFICE } from '../modules/areas/types';
 import { OWNER } from '../config';
 import { addDays, parseISO, todayISO } from '../core/dates';
@@ -271,6 +271,7 @@ function StartHere() {
 }
 
 function blurb(id: string, st: { items: { list: string; amount?: number; date: string; when?: string; stage?: string }[]; days: Record<string, Record<string, number>> }, today: string, todayAmt: number): string {
+  if (id === 'office' && hiredOf(st.items as { list: string; text: string; date: string }[])) { const n = st.items.filter((i) => i.list === 'wins' || i.list === 'notes').length; return n ? `Hired · ${n} win${n === 1 ? '' : 's'} and notes kept` : 'Hired · the search is over'; }
   if (id === 'office') { const c = jobClock(today); return `${Math.max(0, c.left)} days to March 1 · ${movesOn(st.days, today)} of 4 moves today`; }
   if (id === 'observatory') { const p = st.items.filter((i) => i.list === 'projects'); return p.length ? `${p.length} projects · ${p.filter((i) => i.stage === 'building').length} in the works` : 'Your workbench of builds'; }
   if (id === 'forge') return todayAmt ? `${fmtMins(todayAmt)} of workouts today` : 'Quiet today';

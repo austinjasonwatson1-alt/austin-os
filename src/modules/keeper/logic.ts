@@ -35,6 +35,8 @@ export const DEFAULT_ALLOW: Allow = { ledger: true, manuscripts: true, chapterTe
 
 /** The newer parts of life, as plain data for the briefing (gathered in the store; shown only where allowed). */
 export interface KeeperMore {
+  /** Hired: the search is over (the job section then says only that). */
+  hired?: { date: string; role: string; days: number; applications: number; interviews: number };
   job?: { daysLeft: number; goal: string; movesToday: string[]; week: { k: string; n: number; target: number; pace: string }[]; pipeline: Record<string, number>; sent7: number; sent30: number; responseRate: number | null; interviews: { text: string; in: number; prepped: number; of: number }[] };
   schedule?: { blocks: { time: string; label: string; done: boolean }[]; tasks: { text: string; day?: string; done: boolean }[] };
   plan?: { intentions: { area: string; text: string; state?: string }[]; habits: { name: string; streak: number; done: boolean }[] };
@@ -122,7 +124,10 @@ export function briefing(d: KeeperData, allow: Allow): string {
   }
   if (allow.life && d.more) {
     const m = d.more;
-    if (m.job) {
+    if (m.hired) {
+      const h = m.hired;
+      out.push(`WORK: Austin's job search is over: he was hired on ${h.date}${h.role ? ` (${h.role})` : ''}, after ${h.days} days, ${h.applications} applications and ${h.interviews} interviews. He now works a full-time job; that time never counts toward writing. Don't coach the job search; help him protect the writing around the new work.`);
+    } else if (m.job) {
       const j = m.job;
       out.push(`JOB SEARCH: ${j.daysLeft} days to ${j.goal}. Moves made today: ${j.movesToday.length ? j.movesToday.join(', ') : 'none yet'} (the four daily moves are: read the recruiter's brief, apply to the best pick, send due follow-ups, ask one person for a referral). This week against targets: ${j.week.map((x) => `${x.k} ${x.n}/${x.target} (${x.pace})`).join(', ')}.`);
       const pipe = Object.entries(j.pipeline).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(', ');

@@ -21,7 +21,7 @@ import { entryOf, habitChain, habitsFor } from '../day/logic';
 import { upcomingDates } from '../areas/logic';
 import { useSchedule } from '../schedule/store';
 import { blocksFor, clock12, isWorkday, labelOf, liveTasks, planOf } from '../schedule/logic';
-import { MOVES, upcomingInterviews, weekScore, jobClock, JOB_GOAL, PREP } from '../areas/jobLogic';
+import { MOVES, upcomingInterviews, weekScore, jobClock, JOB_GOAL, PREP, hiredOf, searchSummary } from '../areas/jobLogic';
 import { APPS_LIST, pipeline } from '../areas/apps';
 import { mondayOf } from '../../core/dates';
 import { queryReadiness } from '../pub/logic';
@@ -246,7 +246,11 @@ async function moreContext(allow: Allow): Promise<KeeperMore> {
   const mon = mondayOf(today);
   const pl = pipeline(office.items, today);
   const todays = office.days[today] ?? {};
-  more.job = {
+  const hired = hiredOf(office.items);
+  if (hired) {
+    const sum = searchSummary(office.items, office.days, hired.date);
+    more.hired = { date: hired.date, role: hired.text, days: sum.days, applications: sum.applications, interviews: sum.interviews };
+  } else more.job = {
     daysLeft: jobClock(today).left, goal: JOB_GOAL,
     movesToday: MOVES.map((m) => `${m.label}: ${todays[m.k] ? 'done' : 'not yet'}`),
     week: weekScore(office.days, mon, today).map((x) => ({ k: x.k, n: x.n, target: x.target, pace: x.pace })),

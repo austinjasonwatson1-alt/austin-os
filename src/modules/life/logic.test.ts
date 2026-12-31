@@ -80,3 +80,12 @@ describe('the whole-life streak', () => {
     expect(lifeStreak(x, '2026-11-23').current).toBe(0);
   });
 });
+
+describe('a finished part of life', () => {
+  it('leaves the wheel the week after it ended', async () => {
+    const { balanceWeek, DEFAULT_TARGETS } = await import('./logic');
+    const x = { ledger: {}, chapel: {}, office: {}, observatory: {}, forge: {}, hearth: {}, ended: { work: '2026-12-20' } };
+    expect(balanceWeek(x, '2026-12-14', DEFAULT_TARGETS).some((s) => s.area === 'work')).toBe(true);
+    expect(balanceWeek(x, '2026-12-21', DEFAULT_TARGETS).some((s) => s.area === 'work')).toBe(false);
+  });
+});

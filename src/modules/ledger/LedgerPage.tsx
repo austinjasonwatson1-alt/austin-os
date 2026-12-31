@@ -9,7 +9,7 @@ import { addDays, daysOfYear, daysUntil, MONTHS_LONG, parseISO, todayISO } from 
 import { useBackup } from '../../core/backup';
 import { Page } from '../../shell/Page';
 import {
-  currentStreak, dayTotal, fmtMins, galaxyPoint, gradeOf, GRADE_LABEL, monthDays, monthLabel, monthStats, parseLedgerCsv, compareDays, yearSummary,
+  currentStreak, dayTotal, fmtMins, galaxyPoint, gradeOf, GRADE_LABEL, monthDays, monthLabel, monthStats, parseLedgerCsv, compareDays, yearSummary, vsLastYear,
 } from './logic';
 import { extractDays, useLedger } from './store';
 import { CATS, type DayMap, type GradeKey, type LedgerData } from './types';
@@ -32,6 +32,7 @@ export default function LedgerPage() {
 
   const streak = currentStreak(days, today);
   const ys = yearSummary(days, new Date().getFullYear());
+  const vs = vsLastYear(days, todayISO());
 
   const ld = new Date().getFullYear();
 
@@ -47,6 +48,12 @@ export default function LedgerPage() {
           <Stat label="Current streak" value={streak} unit={streak === 1 ? 'day' : 'days'} />
           <Stat label={`Days logged · ${ld}`} value={ys.logged} unit="days" />
           <Stat label={`Hours · ${ld}`} value={Math.round(ys.minutes / 60)} unit="hours" />
+          {vs.prev && (
+            <p className="ledger-vs mono">
+              This time in {vs.year}: {fmtMins(vs.prev.mins)} on {vs.prev.logged} day{vs.prev.logged === 1 ? '' : 's'}
+              {vs.pct !== null && <b className={vs.pct >= 0 ? 'up' : 'down'}> {vs.pct >= 0 ? '▲' : '▼'} {Math.abs(vs.pct)}%</b>}
+            </p>
+          )}
         </div>
       </section>
 

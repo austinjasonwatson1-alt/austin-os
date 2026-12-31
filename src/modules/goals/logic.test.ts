@@ -179,3 +179,36 @@ describe('restore preview', () => {
     expect(describeGoals.detail({})).toBe('0 goals · 0 milestones');
   });
 });
+
+describe('quarterly check-ins', () => {
+  it('opens in the last two weeks of a quarter and the first two of the next', async () => {
+    const { checkinQuarter } = await import('./logic');
+    expect(checkinQuarter('2027-03-18')).toBe('2027-Q1');
+    expect(checkinQuarter('2027-03-31')).toBe('2027-Q1');
+    expect(checkinQuarter('2027-04-01')).toBe('2027-Q1');
+    expect(checkinQuarter('2027-04-14')).toBe('2027-Q1');
+    expect(checkinQuarter('2027-04-15')).toBeNull();
+    expect(checkinQuarter('2027-02-10')).toBeNull();
+    expect(checkinQuarter('2027-01-05')).toBe('2026-Q4');
+  });
+  it('looks at that year’s one-year goals, open or reached in the quarter', async () => {
+    const { checkinGoals } = await import('./logic');
+    const g = [
+      { id: 'a', horizon: '1y', by: '2027-12-31' },
+      { id: 'b', horizon: '1y', by: '2027-12-31', done: '2027-02-01' },
+      { id: 'c', horizon: '1y', by: '2027-12-31', done: '2027-05-01' },
+      { id: 'd', horizon: '3y', by: '2027-12-31' },
+      { id: 'e', horizon: '1y', by: '2026-12-31' },
+    ];
+    expect(checkinGoals(g, '2027-Q1').map((x) => x.id)).toEqual(['a', 'b']);
+  });
+  it('merges by quarter, newest wins, blanks filled', async () => {
+    const { mergeCheckins } = await import('./logic');
+    const l = { '2027-Q1': { goals: { a: { state: 'on' as const } }, edited: '2027-03-20T10:00' }, '2027-Q2': { goals: {}, line: 'x', edited: '1' } };
+    const r = { '2027-Q1': { goals: { a: { state: 'behind' as const }, b: { state: 'done' as const } }, line: 'Hard season', edited: '2027-03-19T10:00' } };
+    const m = mergeCheckins(l, r);
+    expect(m['2027-Q1'].goals).toEqual({ a: { state: 'on' }, b: { state: 'done' } });
+    expect(m['2027-Q1'].line).toBe('Hard season');
+    expect(m['2027-Q2'].line).toBe('x');
+  });
+});

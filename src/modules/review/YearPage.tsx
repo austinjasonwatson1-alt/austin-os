@@ -14,6 +14,7 @@ import { useReview } from './store';
 import '../../styles/cabin.css';
 import '../../styles/ledger.css';
 import '../../styles/review.css';
+import { dayTotal, vsLastYear } from '../ledger/logic';
 
 const long = (d: string) => parseISO(d).toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
 
@@ -33,6 +34,16 @@ export default function YearPage() {
     answeredOn: chapel.prayers.map((p) => p.answeredOn).filter((d): d is string => Boolean(d)),
   }, year, today), [ledger, chapel, mss.manuscripts, shelf.books, year, today]);
   const top = Math.max(1, ...y.months);
+  // Against the year before: the same stretch while this year runs, the whole year once it's done.
+  const lastYear = useMemo(() => {
+    const running = year === Number(today.slice(0, 4));
+    if (running) {
+      const v = vsLastYear(ledger.days, today);
+      return v.prev && v.prev.mins ? `This time in ${year - 1}: ${Math.round(v.prev.mins / 60)}h${v.pct !== null ? ` (${v.pct >= 0 ? '▲' : '▼'} ${Math.abs(v.pct)}%)` : ''}.` : null;
+    }
+    const p = Object.entries(ledger.days).filter(([k]) => k.startsWith(`${year - 1}-`)).reduce((n, [, e]) => n + dayTotal(e), 0);
+    return p ? `${year - 1}: ${Math.round(p / 60)}h.` : null;
+  }, [ledger.days, year, today]);
   const nowMonth = year === Number(today.slice(0, 4)) ? Number(today.slice(5, 7)) - 1 : 11;
 
   if (!ledger.loaded) return null;
@@ -44,6 +55,7 @@ export default function YearPage() {
           <h1 className="hero-title">{year},{' '}<br /><em>in the lamplight.</em></h1>
           <p className="hero-line">
             {y.minutes ? `${Math.round(y.minutes / 60)} hours toward the book, on ${y.logged} of ${y.elapsed} days.` : 'Nothing logged this year yet.'}
+            {lastYear && <span className="yr-vs mono"> {lastYear}</span>}
           </p>
           <div className="wk-nav">
             <button className="brass" aria-label="Previous year" onClick={() => setYear(year - 1)}>‹</button>

@@ -19,6 +19,8 @@ export interface YearClose {
   word?: string;
   letter?: { text: string; at: string };
   closedAt?: string;
+  /** What rolled into the next year: `h:<habit id>` / `g:<goal id>` → keep, change or drop. */
+  carry?: Record<string, 'keep' | 'change' | 'drop'>;
   /** Last changed (ISO time), so sync keeps the newest version. */
   edited?: string;
 }

@@ -14,7 +14,7 @@ const { chromium, devices } = require('playwright');
 const PORT = 4199;
 const U = `http://localhost:${PORT}/`;
 const ROUTES = [
-  '/home', '/day', '/schedule', '/keeper', '/settings',
+  '/home', '/day', '/week', '/schedule', '/keeper', '/settings',
   '/cabin', '/cabin/ledger', '/cabin/timer', '/cabin/lounge', '/cabin/shelf', '/cabin/scenes', '/cabin/manuscripts', '/cabin/ideas',
   '/cabin/queries', '/cabin/contests', '/cabin/editorial', '/cabin/marketing',
   '/chapel', '/office', '/observatory', '/forge', '/bank', '/hearth', '/kennel', '/money', '/memories',
@@ -42,8 +42,12 @@ async function seed(p) {
     await put(db, 'chapel.v1', { days: chapel, prayers: [{ id: 'p1', text: 'For the family', added: today }], verses: [] });
     await put(db, 'kennel.v1', { walks, care: [], weights: [], notes: [] });
     await put(db, 'money.v1', { txns, rules: [] });
-    await put(db, 'area.office', { days: { [today]: { brief: 1, apply: 1 } }, items: [{ id: 'd1', list: 'doors', kind: 'ledger', text: 'Application Ledger', link: 'https://example.com', done: false, created: today }] });
+    await put(db, 'area.office', { days: { [today]: { brief: 1, apply: 1 } }, items: [{ id: 'd1', list: 'doors', kind: 'ledger', text: 'Application Ledger', link: 'https://example.com', done: false, created: today }, { id: 'hx', list: 'hired', text: 'Product manager', date: today, done: false, created: today }, { id: 'i1', list: 'interviews', text: 'Acme PM', when: today, done: false, created: today }, { id: 'a1', list: 'apps', text: 'Acme', status: 'interview', done: false, created: today }] });
     await put(db, 'area.observatory', { days: { [today]: { build: 1 } }, items: [{ id: 'o1', list: 'projects', text: 'A game', kind: 'Game', stage: 'shipped', done: false, created: today }] });
+    // The week: an agreed plan for this week, a draft for the next one, and a full inbox.
+    const mon = (n) => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + n * 7); return iso(d); };
+    const plan = (monday) => ({ monday, from: monday, priorities: { book: { text: 'Revise chapter 7', sessions: [{ date: monday, minutes: 60, at: '19:00' }] }, home: { text: 'A long walk together', sessions: [] } }, asked: ['work'], floor: 'One sitting with the book.', parked: [{ ref: 'inbox:n1', text: 'Learn the banjo', from: 'Inbox' }], dates: [{ date: monday, text: 'A date' }] });
+    await put(db, 'planner.v1', { shape: { answered: { work: today, writing: today, family: today, screens: today, builds: today, when: today } }, plans: { [mon(0)]: { ...plan(mon(0)), approvedAt: '2026-01-01T00:00:00Z' }, [mon(-1)]: { ...plan(mon(-1)), approvedAt: '2026-01-01T00:00:00Z' } }, draft: plan(mon(1)), inbox: Array.from({ length: 15 }, (_, i) => ({ id: 'n' + i, text: 'Something to do ' + i, added: today })) });
     db.close();
   });
 }

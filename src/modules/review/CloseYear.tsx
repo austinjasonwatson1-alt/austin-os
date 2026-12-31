@@ -5,7 +5,8 @@ import { LIFE_AREAS, type LifeArea } from '../goals/types';
 import { Reply } from '../keeper/Reply';
 import { useKeeper } from '../keeper/store';
 import { useShelf } from '../shelf/store';
-import { closeSteps, goalsFor, yearNotes, type YearReview } from './logic';
+import { carryItems, closeSteps, goalsFor, yearNotes, type CarryItem, type Verdict, type YearReview } from './logic';
+import { useDay } from '../day/store';
 import { useReview } from './store';
 import type { YearClose } from './types';
 import { askConfirm } from '../../shell/Confirm';
@@ -19,13 +20,15 @@ export default function CloseYear({ year, y }: { year: number; y: YearReview }) 
   const shelf = useShelf();
   const goals = useGoals();
   const keeper = useKeeper();
-  useEffect(() => { void goals.load(); void keeper.load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const day = useDay();
+  useEffect(() => { void goals.load(); void keeper.load(); void day.load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const next = year + 1;
   const c: YearClose = rv.years?.[year] ?? {};
   const nextGoals = goalsFor(goals.goals, next);
   const readingGoal = shelf.goals?.[String(next)];
   const [saw, setSaw] = useState(() => looked(year));
-  const { steps, done } = closeSteps(c, { readingGoal, goals: nextGoals.length }, saw);
+  const carry = carryItems(day.habits, goals.goals, year, c.carry);
+  const { steps, done } = closeSteps(c, { readingGoal, goals: nextGoals.length, carryLeft: carry.filter((i) => !i.verdict).length }, saw);
   const [open, setOpen] = useState(false);
   const sealed = Boolean(c.closedAt) && !open;
 
@@ -86,12 +89,92 @@ export default function CloseYear({ year, y }: { year: number; y: YearReview }) 
         <NextGoals year={next} goals={nextGoals} add={(area, title) => goals.saveGoal({ area, title, horizon: '1y', by: `${next}-12-31` })} />
       </div>
 
+      <CarryOver year={year} items={carry} />
+
       <div className="cy-step cy-last">
-        <p className="cy-n mono">V · Seal it</p>
-        <p className="dim">{done >= 5 ? `Everything’s in. Seal ${year} and start ${next} clean.` : `${steps.length - 1 - steps.slice(0, -1).filter((s) => s.done).length} step${steps.length - 1 - steps.slice(0, -1).filter((s) => s.done).length === 1 ? '' : 's'} left, but you can seal it whenever you’re ready, and open it again later.`}</p>
+        <p className="cy-n mono">VI · Seal it</p>
+        <p className="dim">{done >= steps.length - 1 ? `Everything’s in. Seal ${year} and start ${next} clean.` : `${steps.length - 1 - steps.slice(0, -1).filter((s) => s.done).length} step${steps.length - 1 - steps.slice(0, -1).filter((s) => s.done).length === 1 ? '' : 's'} left, but you can seal it whenever you’re ready, and open it again later.`}</p>
         <button className="btn primary" onClick={() => { rv.patchYear(year, { closedAt: new Date().toISOString() }); setOpen(false); }}>Seal {year}</button>
       </div>
     </section>
+  );
+}
+
+const VERDICT: Record<Verdict, string> = { keep: 'Keep', change: 'Changed', drop: 'Let go' };
+
+/** V · Keep or let go: every running habit and every goal not reached, decided one at a time. Nothing is deleted. */
+function CarryOver({ year, items }: { year: number; items: CarryItem[] }) {
+  const rv = useReview(); const day = useDay(); const goals = useGoals();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const next = year + 1;
+  const verdicts = rv.years?.[year]?.carry ?? {};
+  const mark = (key: string, v: Verdict | undefined) => {
+    const out = { ...verdicts };
+    if (v) out[key] = v; else delete out[key];
+    rv.patchYear(year, { carry: out });
+  };
+  const decide = (i: CarryItem, v: Verdict) => {
+    if (i.kind === 'habit') {
+      day.setArchived(i.id, v === 'drop');
+    } else {
+      const g = goals.goals.find((x) => x.id === i.id);
+      // Keep and change carry the goal into the new year; letting go leaves it in the old one, unreached and on record.
+      if (g) goals.saveGoal({ ...g, by: v === 'drop' ? `${year}-12-31` : `${next}-12-31` });
+    }
+    mark(i.key, v);
+  };
+  const rename = (i: CarryItem) => {
+    const t = name.trim();
+    if (t) {
+      if (i.kind === 'habit') { const h = day.habits.find((x) => x.id === i.id); if (h) day.saveHabit({ ...h, name: t, archived: undefined }); }
+      else { const g = goals.goals.find((x) => x.id === i.id); if (g) goals.saveGoal({ ...g, title: t, by: `${next}-12-31` }); }
+      mark(i.key, 'change');
+    }
+    setEditing(null);
+  };
+  const undo = (i: CarryItem) => {
+    if (i.kind === 'habit' && i.verdict === 'drop') day.setArchived(i.id, false);
+    if (i.kind === 'goal' && i.verdict !== 'drop') { const g = goals.goals.find((x) => x.id === i.id); if (g) goals.saveGoal({ ...g, by: `${year}-12-31` }); }
+    mark(i.key, undefined);
+  };
+  const left = items.filter((i) => !i.verdict).length;
+  return (
+    <div className="cy-step">
+      <p className="cy-n mono">V · Keep, change or let go</p>
+      {!items.length ? <p className="dim">No habits running and no goals left open. A clean slate for {next}.</p> : (
+        <>
+          <p className="dim">{left ? `${left} still to decide. ` : 'All decided. '}Kept goals move to {next}; habits let go are put away, not deleted, and come back from The Day any time.</p>
+          <ul className="cy-carry">
+            {items.map((i) => (
+              <li key={i.key} className={i.verdict ? `on v-${i.verdict}` : ''}>
+                <span className="mono cy-carry-k">{i.kind === 'habit' ? 'Habit' : 'Goal'}</span>
+                {editing === i.key ? (
+                  <form className="cy-carry-edit" onSubmit={(e) => { e.preventDefault(); rename(i); }}>
+                    <input autoFocus value={name} maxLength={80} onChange={(e) => setName(e.target.value)} aria-label={`New wording for ${i.title}`} />
+                    <button className="btn sm primary">Save</button>
+                    <button type="button" className="btn sm ghost" onClick={() => setEditing(null)}>Cancel</button>
+                  </form>
+                ) : (
+                  <>
+                    <span className="cy-carry-t">{i.title}</span>
+                    {i.verdict ? (
+                      <span className="cy-carry-acts"><b className="mono">{VERDICT[i.verdict]}</b><button className="linkish" onClick={() => undo(i)}>undo</button></span>
+                    ) : (
+                      <span className="cy-carry-acts">
+                        <button className="btn sm" onClick={() => decide(i, 'keep')}>Keep</button>
+                        <button className="btn sm ghost" onClick={() => { setName(i.title); setEditing(i.key); }}>Change</button>
+                        <button className="btn sm ghost" onClick={() => decide(i, 'drop')}>Let go</button>
+                      </span>
+                    )}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
   );
 }
 

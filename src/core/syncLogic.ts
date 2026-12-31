@@ -10,6 +10,10 @@ import { mergeDayData } from '../modules/day/logic';
 import { mergeSchedule } from '../modules/schedule/logic';
 import type { ScheduleData } from '../modules/schedule/types';
 import type { DayData } from '../modules/day/types';
+import { mergePlanner } from '../modules/planner/logic';
+import type { PlannerData } from '../modules/planner/types';
+import { mergeCheckins } from '../modules/goals/logic';
+import type { CheckIn } from '../modules/goals/types';
 
 type Obj = Record<string, unknown>;
 type WithId = { id: string } & Obj;
@@ -116,10 +120,14 @@ const MERGERS: Record<string, (l: Obj, r: Obj) => Obj> = {
   'body.v1': (l, r) => { const days: Obj = { ...(isObj(r.days) ? r.days : {}) }; for (const [k, v] of Object.entries(isObj(l.days) ? l.days : {})) days[k] = { ...(isObj(days[k]) ? (days[k] as Obj) : {}), ...(v as Obj) }; return { ...l, days }; },
   'money.v1': (l, r) => ({ ...l, txns: unionById(arr<WithId>(l.txns), arr<WithId>(r.txns), newerEdit), rules: unionById(arr<WithId>(l.rules), arr<WithId>(r.rules), newerEdit) }),
   'memories.v1': (l, r) => ({ ...l, items: unionById(arr<WithId>(l.items), arr<WithId>(r.items)), capsules: unionById(arr<WithId>(l.capsules), arr<WithId>(r.capsules), (a, b) => (a.openedOn || !b.openedOn ? a : { ...a, openedOn: b.openedOn })) }),
-  'goals.v1': (l, r) => ({ ...l, goals: unionById(arr<WithId>(l.goals), arr<WithId>(r.goals)), milestones: unionById(arr<WithId>(l.milestones), arr<WithId>(r.milestones)) }),
+  'goals.v1': (l, r) => {
+    const checkins = mergeCheckins(obj(l.checkins) as Record<string, CheckIn>, obj(r.checkins) as Record<string, CheckIn>);
+    return { ...l, goals: unionById(arr<WithId>(l.goals), arr<WithId>(r.goals)), milestones: unionById(arr<WithId>(l.milestones), arr<WithId>(r.milestones)), ...(Object.keys(checkins).length ? { checkins } : {}) };
+  },
   'ideas.v1': (l, r) => ({ ...l, ideas: unionById(arr<WithId & { updated?: string }>(l.ideas), arr<WithId & { updated?: string }>(r.ideas), (a, b) => (String(b.updated ?? '') > String(a.updated ?? '') ? b : a)) }),
   'day.v1': (l, r) => mergeDayData(l as Partial<DayData>, r as Partial<DayData>) as unknown as Obj,
   'schedule.v1': (l, r) => mergeSchedule(l as Partial<ScheduleData>, r as Partial<ScheduleData>) as Obj,
+  'planner.v1': (l, r) => mergePlanner(l as Partial<PlannerData>, r as Partial<PlannerData>) as unknown as Obj,
   'refs.v1': (l, r) => ({ ...l, scenes: unionById(arr<WithId>(l.scenes), arr<WithId>(r.scenes), newerEdit) }),
   'review.v1': (l, r) => {
     const reviews: Obj = { ...(isObj(r.reviews) ? r.reviews : {}) };
