@@ -12,7 +12,8 @@
     "smoke": "node scripts/smoke.cjs",
     "query:import": "node scripts/querying/import.mjs",
     "query:check": "node scripts/querying/check.mjs",
-    "query:packet": "node scripts/querying/make-packet.mjs"
+    "query:packet": "node scripts/querying/make-packet.mjs",
+    "query": "node scripts/querying/queries.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

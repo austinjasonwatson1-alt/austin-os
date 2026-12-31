@@ -3,20 +3,15 @@
  * npm run query:packet -- write <facts.json>  checks the facts, writes the packet, records the recheck in agents.json
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
-import { active, findAgent, newest, packet, parseAiUse, parseCsv, problems, warnings } from './packet.mjs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { localToday, open, saveBook, stop } from './files.mjs';
+import { active, findAgent, packet, problems, warnings } from './packet.mjs';
 
-const stop = (msg) => { console.error(msg); process.exit(1); };
 const [cmd, arg] = process.argv.slice(2);
 if (!['show', 'write'].includes(cmd) || !arg) stop('Use: show <agent>, or write <facts.json>.');
-if (!existsSync('querying/agents.json')) stop('querying/agents.json isn’t there: clone the private austin-querying repo beside this one first.');
-
-const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '');
-const book = JSON.parse(read('querying/agents.json'));
-const log = parseCsv(read('querying/log.csv'));
-const use = parseAiUse(read('querying/ai-use.md'));
-const dir = 'querying/materials';
-const files = Object.fromEntries(Object.entries(newest(existsSync(dir) ? readdirSync(dir) : [])).map(([k, v]) => [k, { ...v, text: read(`${dir}/${v.file}`) }]));
+let ctx;
+try { ctx = open(); } catch (e) { stop(e.message); }
+const { book, log, use, files } = ctx;
 const find = (q) => { try { return findAgent(book.agents, q); } catch (e) { return stop(e.message); } };
 
 if (cmd === 'show') {
@@ -30,9 +25,7 @@ if (cmd === 'show') {
 
 const facts = JSON.parse(readFileSync(arg, 'utf8'));
 const agent = find(facts.agent ?? '');
-const d = new Date();
-const today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
-const wrong = problems(facts, today);
+const wrong = problems(facts, localToday());
 if (wrong.length) stop(`No packet written:\n- ${wrong.join('\n- ')}`);
 
 // Austin ticks packets by hand. Never replace one whose ticks aren't committed yet.
@@ -45,8 +38,7 @@ const again = existsSync(path);
 writeFileSync(path, packet({ agent, facts, log, use, agents: book.agents, files }));
 const { agent: _, ...recheck } = facts;
 Object.assign(agent, { checked: facts.date, recheck });
-writeFileSync('querying/agents.json.new', JSON.stringify(book, null, 2) + '\n');
-renameSync('querying/agents.json.new', 'querying/agents.json');
+saveBook(book);
 
 const w = warnings({ agent, facts, log, use, agents: book.agents });
 console.log(`Wrote ${path}${again ? ' (the ticks start over, since every fact was rechecked)' : ''}.`);

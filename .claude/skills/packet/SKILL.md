@@ -38,6 +38,8 @@ If a site is blocked by the environment's network settings, ask for that host. I
   "fee": "true | false | null (null = no page says)",
   "aiRule": "none | asks | text | help | unknown",
   "limits": { "letter": {"words": 350}, "pages": {"pages": 10}, "synopsis": true, "bio": true },
+  "optional": ["bio"],
+  "timing": { "days": 84, "silence": "pass | answers | null", "nudgeDays": null },
   "facts": { "open": {}, "wants": {}, "send": {}, "materials": {}, "reply": {}, "silence": {}, "ai": {}, "fees": {}, "colleagues": {} },
   "why": [{ "fact": "A plain statement about the agent.", "url": "https://…" }]
 }
@@ -48,5 +50,9 @@ Each of the nine facts is exactly one of:
 - `{"unconfirmed": "why not", "look": "https://…"}`: couldn't be checked, and where Austin can look
 
 `limits`: only what they ask for. `true` means wanted with no number given. `pages` takes `pages`, `chapters` or `words`. A closed window ("first week of the month") counts as `closed` outside it.
+
+`optional`: the pieces in `limits` the form or page doesn't require. Without a file for one, the agent can still be ready.
+
+`timing`: the numbers `/due` runs on, only from confirmed facts. `days` = their reply time, the longest if they give two. `silence` = `pass` if no reply means no, `answers` if they say they answer everyone, else `null`. `nudgeDays` = only if they say when a follow-up is welcome.
 
 `aiRule`: `none` = pages read, no mention. `asks` = a question on the form. `text` = no AI-written text. `help` = no AI feedback or query help either. If the wording could mean `text` or `help`, choose `help` and tell Austin.

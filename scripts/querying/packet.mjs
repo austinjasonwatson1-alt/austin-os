@@ -37,6 +37,13 @@ export function problems(f, today) {
   if (['asks', 'text', 'help'].includes(f.aiRule) && !sure('ai')) out.push('aiRule names a policy, but the fact isn’t confirmed');
   if (f.aiRule === 'none' && !f.facts?.ai?.silent) out.push('aiRule none needs the page that was read and didn’t mention AI');
   if (Object.keys(f.limits ?? {}).length && !sure('materials')) out.push('limits are set, but the materials fact isn’t confirmed');
+  for (const k of f.optional ?? []) if (!(k in (f.limits ?? {}))) out.push(`optional: ${k} isn’t in limits`);
+  // The numbers `due` runs on. Each must rest on a confirmed fact.
+  const t = f.timing ?? {};
+  for (const k of ['days', 'nudgeDays']) if (t[k] != null && !(Number.isInteger(t[k]) && t[k] > 0)) out.push(`timing.${k} must be a whole number of days`);
+  if (t.silence != null && !['pass', 'answers'].includes(t.silence)) out.push('timing.silence must be pass, answers or null');
+  if ((t.days || t.nudgeDays) && !sure('reply')) out.push('timing has days, but the reply time isn’t confirmed');
+  if (t.silence && !sure('silence')) out.push('timing.silence is set, but the fact isn’t confirmed');
   if ((f.why ?? []).length > 3) out.push('why: three facts at most');
   for (const [i, w] of (f.why ?? []).entries()) {
     if (!w.fact || !isUrl(w.url)) out.push(`why ${i + 1}: needs a fact and its source link`);
@@ -195,7 +202,7 @@ export function packet({ agent, facts, log, use, agents, files }) {
   if (!facts.facts.materials.value) out.push('What they want isn’t confirmed, so only the letter is checked.', '');
   for (const [kind, limit] of wanted) {
     const r = fit(kind, limit, files[kind]);
-    out.push(`- **${kind}**: ${r.state}. ${r.note}.`);
+    out.push(`- **${kind}**${facts.optional?.includes(kind) ? ' (optional)' : ''}: ${r.state}. ${r.note}.`);
   }
   return out.join('\n') + '\n';
 }
