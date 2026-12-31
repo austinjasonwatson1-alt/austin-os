@@ -48,3 +48,17 @@ describe('interviews', () => {
     ]);
   });
 });
+
+describe('hired', () => {
+  it('finds the job taken, earliest first, and nothing before', async () => {
+    const { hiredOf } = await import('./jobLogic');
+    expect(hiredOf([{ list: 'wins', text: 'x', date: '2026-12-01' }])).toBeNull();
+    expect(hiredOf([{ list: 'hired', text: ' PM ', date: '2026-12-20' }, { list: 'hired', text: 'dup', date: '2026-12-22' }])).toEqual({ date: '2026-12-20', text: 'PM' });
+  });
+  it('sums the search up to the hire date', async () => {
+    const { searchSummary } = await import('./jobLogic');
+    const days = { '2026-10-12': { apply: 2, brief: 1 }, '2026-10-13': { followup: 1, referral: 1 }, '2026-12-25': { apply: 9 } };
+    const items = [{ list: 'apps', status: 'applied' }, { list: 'apps', status: 'saved' }, { list: 'interviews', when: '2026-11-02' }];
+    expect(searchSummary(items, days, '2026-12-20')).toEqual({ days: 70, applications: 2, interviews: 1, followups: 1, referrals: 1, movesDays: 2 });
+  });
+});

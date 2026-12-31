@@ -106,7 +106,7 @@ describe('the Keeper\u2019s Sunday letter', () => {
   });
 });
 
-import { closeNudge, closeSteps, goalsFor, yearNotes, yearToClose } from './logic';
+import { carryItems, closeNudge, closeSteps, goalsFor, yearNotes, yearToClose } from './logic';
 describe('closing the year', () => {
   it('knows which year is there to close', () => {
     expect(yearToClose('2026-12-15')).toBe(2026);
@@ -119,7 +119,7 @@ describe('closing the year', () => {
     const half = closeSteps({ best: 'The draft', hard: 'Nights', grateful: ' ' }, { readingGoal: 30, goals: 0 }, true);
     expect(half.steps.filter((s) => s.done).map((s) => s.k)).toEqual(['look', 'reading']);
     const all = closeSteps({ best: 'a', hard: 'b', grateful: 'c', letter: { text: 'Dear', at: 'x' }, closedAt: 'x' }, { readingGoal: 30, goals: 2 }, false);
-    expect(all.done).toBe(6);
+    expect(all.done).toBe(7);
   });
   it('finds the one-year goals for a year', () => {
     const g = [{ horizon: '1y', by: '2027-12-31' }, { horizon: '3y', by: '2027-06-01' }, { horizon: '1y', by: '2026-12-31' }];
@@ -155,5 +155,23 @@ describe('vs last week, mid-week', () => {
     const s = weekSummary({ days, thresholds: { elite: 180, good: 80, warn: 30 }, weekly: { elite: 700, good: 450, warn: 250 }, chapel: {}, manuscripts: [], books: [] }, '2026-11-16', '2026-11-17');
     expect(s.partial).toBe(true);
     expect(s.prevMinutes).toBe(120);
+  });
+});
+
+describe('keep, change or let go', () => {
+  const habits = [{ id: 'a', name: 'Pages before phone' }, { id: 'b', name: 'Old habit', archived: true }, { id: 'c', name: 'Let go', archived: true }];
+  const goals = [
+    { id: 'g1', title: 'Finish draft', horizon: '1y', by: '2026-12-31' },
+    { id: 'g2', title: 'Reached', horizon: '1y', by: '2026-12-31', done: '2026-06-01' },
+    { id: 'g3', title: 'Five-year', horizon: '5y', by: '2030-12-31' },
+    { id: 'g4', title: 'Carried', horizon: '1y', by: '2027-12-31' },
+  ];
+  it('lists running habits and unreached goals of the year, and keeps what was decided in view', () => {
+    const items = carryItems(habits, goals, 2026, { 'h:c': 'drop', 'g:g4': 'keep' });
+    expect(items.map((i) => `${i.key}:${i.verdict ?? '-'}`)).toEqual(['h:a:-', 'h:c:drop', 'g:g1:-', 'g:g4:keep']);
+  });
+  it('lights the step once everything is decided', () => {
+    expect(closeSteps({}, { goals: 0, carryLeft: 2 }, false).steps.find((s) => s.k === 'carry')!.done).toBe(false);
+    expect(closeSteps({}, { goals: 0, carryLeft: 0 }, false).steps.find((s) => s.k === 'carry')!.done).toBe(true);
   });
 });

@@ -32,9 +32,21 @@ export interface Milestone {
   dropped?: string;
 }
 
+export type CheckState = 'on' | 'behind' | 'done' | 'drop';
+
+/** A quarterly check-in: each goal's honest state, a line on it, and one line for the season. */
+export interface CheckIn {
+  goals: Record<string, { state: CheckState; note?: string }>;
+  line?: string;
+  /** ISO time, so sync keeps the newest check-in of each quarter. */
+  edited: string;
+}
+
 export interface GoalsData {
   goals: Goal[];
   milestones: Milestone[];
+  /** Keyed by the quarter checked, e.g. "2027-Q1". */
+  checkins?: Record<string, CheckIn>;
 }
 
 export const DEFAULT_GOALS: GoalsData = { goals: [], milestones: [] };

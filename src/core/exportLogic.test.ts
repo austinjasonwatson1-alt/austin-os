@@ -88,3 +88,10 @@ describe('backup health on an iPhone (no file kept in step)', () => {
     expect(backupHealth({ ...base, lastCloud: ago(5) }).level).toBe('bad');
   });
 });
+
+describe('the check-ins on file', () => {
+  it('writes each quarter’s check-in under the goals', () => {
+    const f = exportFiles({ 'goals.v1': { goals: [{ id: 'g', title: 'Query 40 agents', horizon: '1y', area: 'writing', by: '2027-12-31' }], milestones: [], checkins: { '2027-Q1': { goals: { g: { state: 'behind', note: 'New job' } }, line: 'A hard winter', edited: 'x' } } } }, '{}', '2027-04-02');
+    expect(f['life/goals.md']).toContain('## 2027-Q1\n\nA hard winter\n\n- Query 40 agents: behind (New job)');
+  });
+});

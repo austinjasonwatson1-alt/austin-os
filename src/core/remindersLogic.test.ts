@@ -34,3 +34,11 @@ describe('the morning brief and the evening close', () => {
     expect(dueReminders({ ...b, hour: 20, tendedToday: 0 }).map((r) => r.id)).toEqual(['zero']);
   });
 });
+
+describe('the morning note once hired', () => {
+  it('says good morning without the countdown or the moves', () => {
+    const [m] = dueReminders({ ...base, hour: 8, jobDaysLeft: 60, movesToday: 0, hired: true });
+    expect(m.title).toBe('Good morning');
+    expect(m.body).not.toMatch(/moves/);
+  });
+});

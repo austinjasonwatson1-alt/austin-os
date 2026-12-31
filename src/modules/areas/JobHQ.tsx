@@ -3,13 +3,25 @@ import { addDays, mondayOf, todayISO } from '../../core/dates';
 import { embers } from '../../shell/fx';
 import { rise } from '../../shell/lamp';
 import { AREA_STORES } from './store';
-import { COUNTED_LABEL, jobClock, MOVES, PREP, upcomingInterviews, weekMoves, weekScore, WEEK_TARGETS, type Counted } from './jobLogic';
+import { COUNTED_LABEL, hiredOf, jobClock, MOVES, searchSummary, PREP, upcomingInterviews, weekMoves, weekScore, WEEK_TARGETS, type Counted } from './jobLogic';
 import type { AreaItem } from './types';
 import { AppsPipeline } from './AppsPipeline';
+import { askConfirm } from '../../shell/Confirm';
 
 /** Job Search HQ, the Office's hero side: how many days are left to the March 1 goal. */
 export function JobCountdown() {
+  const a = AREA_STORES.office();
   const c = jobClock(todayISO());
+  const hired = hiredOf(a.items);
+  if (hired) {
+    return (
+      <div className="jq-clock hired">
+        <span className="big">Hired.</span>
+        <span className="mono">{hired.text || 'The search is over'}</span>
+        <span className="mono faint">since {longDate(hired.date)}</span>
+      </div>
+    );
+  }
   return (
     <div className={c.left <= 30 ? 'jq-clock urgent' : 'jq-clock'} style={{ '--used': c.used } as CSSProperties}>
       <span className="big">{Math.max(0, c.left)}</span>
@@ -29,6 +41,74 @@ const TAB_KEY = 'austin.officeTab';
  * Today (the four moves and the week's scoreboard), Pipeline, Interviews and Notes. The last tab opened is remembered on this device.
  */
 export function JobHQ({ notes }: { notes: ReactNode }) {
+  const a = AREA_STORES.office();
+  const hired = hiredOf(a.items);
+  if (hired) return <HiredDesk hired={hired} notes={notes} />;
+  return <Search notes={notes} />;
+}
+
+const longDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+
+/** After the offer: the search sealed as a win, then a quiet desk for wins and notes. The search itself stays, read-only. */
+function HiredDesk({ hired, notes }: { hired: { date: string; text: string }; notes: ReactNode }) {
+  const a = AREA_STORES.office();
+  const [tab, setTab] = useState<'notes' | 'search'>('notes');
+  const sum = searchSummary(a.items, a.days, hired.date);
+  const undo = async () => {
+    if (!(await askConfirm('Reopen the job search?\n\nThe countdown and the four daily moves come back. Nothing from the search was deleted.', { yes: 'Reopen it' }))) return;
+    for (const i of a.items.filter((x) => x.list === 'hired')) a.removeItem(i.id);
+  };
+  const n = (k: number, one: string, many: string): [number, string] => [k, k === 1 ? one : many];
+  const stats = [n(sum.days, 'day searching', 'days searching'), n(sum.applications, 'application', 'applications'), n(sum.interviews, 'interview', 'interviews'), n(sum.followups, 'follow-up', 'follow-ups'), n(sum.referrals, 'referral ask', 'referral asks')];
+  return (
+    <div className="jq-wrap rise" style={rise(1)}>
+      <section className="panel jq-hired">
+        <div className="jq-seal" aria-hidden><span>✓</span></div>
+        <div className="jq-hired-copy">
+          <p className="panel-t">The search, won</p>
+          <h2 className="jq-hired-t">{hired.text || 'You got the job.'}</h2>
+          <p className="dim">Said yes on {longDate(hired.date)}. Every application, follow-up and interview is kept below. The Office is a quiet desk now: wins and notes from the work, and none of it counts as writing time.</p>
+          <div className="jq-hired-stats">
+            {stats.filter(([n]) => n > 0).map(([n, l]) => <span key={l}><b>{n.toLocaleString('en-US')}</b><span className="mono">{l}</span></span>)}
+          </div>
+        </div>
+      </section>
+      <div className="jq-tabs" role="tablist" aria-label="The Office">
+        <button role="tab" aria-selected={tab === 'notes'} className={tab === 'notes' ? 'jq-tab on' : 'jq-tab'} onClick={() => setTab('notes')}>Wins &amp; notes</button>
+        <button role="tab" aria-selected={tab === 'search'} className={tab === 'search' ? 'jq-tab on' : 'jq-tab'} onClick={() => setTab('search')}>The search, kept</button>
+      </div>
+      {tab === 'notes' && notes}
+      {tab === 'search' && (
+        <>
+          {/* Read-only: the record of how it was won, not a to-do list. */}
+          <fieldset className="jq-kept" disabled>
+            <AppsPipeline />
+            <section className="panel jq"><Interviews items={a.items} today={hired.date} /></section>
+          </fieldset>
+          <button className="linkish jq-reopen" onClick={() => void undo()}>Reopen the job search</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** While searching: one tap seals it when the offer comes. */
+function GotTheJob() {
+  const a = AREA_STORES.office();
+  const [open, setOpen] = useState(false);
+  const [role, setRole] = useState('');
+  const [date, setDate] = useState(todayISO());
+  if (!open) return <button className="btn jq-gotit" onClick={() => setOpen(true)}><span aria-hidden>✦</span> I got the job</button>;
+  return (
+    <form className="jq-gotit-form" onSubmit={(e) => { e.preventDefault(); embers(e.currentTarget, 30); a.addItem('hired', role.trim(), { date }); }}>
+      <label className="field"><span>The job (optional)</span><input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Product manager" maxLength={80} /></label>
+      <label className="field"><span>The day you said yes</span><input type="date" value={date} max={todayISO()} onChange={(e) => setDate(e.target.value || todayISO())} /></label>
+      <div className="jq-gotit-acts"><button type="button" className="btn ghost" onClick={() => setOpen(false)}>Not yet</button><button className="btn primary">Seal the search</button></div>
+    </form>
+  );
+}
+
+function Search({ notes }: { notes: ReactNode }) {
   const a = AREA_STORES.office();
   const today = todayISO();
   const [tab, setTab] = useState<Tab>(() => { try { const v = localStorage.getItem(TAB_KEY); return TABS.some((t) => t[0] === v) ? (v as Tab) : 'today'; } catch { return 'today'; } });
@@ -58,6 +138,7 @@ export function JobHQ({ notes }: { notes: ReactNode }) {
         ))}
       </div>
       {tab === 'today' && <TodayTab today={today} next={ahead[0] ? { text: ahead[0].text, in: ahead[0].in, prepped: ahead[0].prepped } : null} go={() => pick('interviews')} />}
+      {tab === 'today' && <GotTheJob />}
       {tab === 'pipeline' && <AppsPipeline />}
       {tab === 'interviews' && <section className="panel jq"><Interviews items={a.items} today={today} /></section>}
       {tab === 'notes' && notes}

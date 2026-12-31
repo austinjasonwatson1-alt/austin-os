@@ -403,3 +403,31 @@ export function yearWords(days: DayMap, year: number): { total: number; best: { 
   }
   return { total, best, daysWritten };
 }
+
+/* ---------------- this year against last ---------------- */
+
+export interface YearToDate { mins: number; logged: number; words: number }
+
+const sumSpan = (days: DayMap, from: string, to: string): YearToDate => {
+  let mins = 0, logged = 0, words = 0;
+  for (const [k, e] of Object.entries(days)) {
+    if (k < from || k > to) continue;
+    const t = dayTotal(e);
+    mins += t; if (t > 0) logged++; words += Number(e.words) || 0;
+  }
+  return { mins, logged, words };
+};
+
+/**
+ * The year so far against the same stretch of last year (Jan 1 to the same date; Feb 29 reads as Feb 28).
+ * `prev` is null when last year holds nothing to compare with; `pct` is the change in minutes.
+ */
+export function vsLastYear(days: DayMap, today: string): { now: YearToDate; prev: YearToDate | null; pct: number | null; year: number } {
+  const y = Number(today.slice(0, 4));
+  const md = today.slice(5) === '02-29' ? '02-28' : today.slice(5);
+  const now = sumSpan(days, `${y}-01-01`, today);
+  const prev = sumSpan(days, `${y - 1}-01-01`, `${y - 1}-${md}`);
+  const any = Object.keys(days).some((k) => k.startsWith(`${y - 1}-`) && dayTotal(days[k]) > 0);
+  if (!any) return { now, prev: null, pct: null, year: y - 1 };
+  return { now, prev, pct: prev.mins ? Math.round(((now.mins - prev.mins) / prev.mins) * 100) : null, year: y - 1 };
+}

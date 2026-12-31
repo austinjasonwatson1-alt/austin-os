@@ -42,7 +42,7 @@ async function seed(p) {
     await put(db, 'chapel.v1', { days: chapel, prayers: [{ id: 'p1', text: 'For the family', added: today }], verses: [] });
     await put(db, 'kennel.v1', { walks, care: [], weights: [], notes: [] });
     await put(db, 'money.v1', { txns, rules: [] });
-    await put(db, 'area.office', { days: { [today]: { brief: 1, apply: 1 } }, items: [{ id: 'd1', list: 'doors', kind: 'ledger', text: 'Application Ledger', link: 'https://example.com', done: false, created: today }] });
+    await put(db, 'area.office', { days: { [today]: { brief: 1, apply: 1 } }, items: [{ id: 'd1', list: 'doors', kind: 'ledger', text: 'Application Ledger', link: 'https://example.com', done: false, created: today }, { id: 'hx', list: 'hired', text: 'Product manager', date: today, done: false, created: today }, { id: 'i1', list: 'interviews', text: 'Acme PM', when: today, done: false, created: today }, { id: 'a1', list: 'apps', text: 'Acme', status: 'interview', done: false, created: today }] });
     await put(db, 'area.observatory', { days: { [today]: { build: 1 } }, items: [{ id: 'o1', list: 'projects', text: 'A game', kind: 'Game', stage: 'shipped', done: false, created: today }] });
     db.close();
   });

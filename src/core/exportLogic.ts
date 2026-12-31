@@ -140,6 +140,11 @@ CSV files open in Excel, Numbers or Google Sheets. Markdown (.md) files are plai
   if (has('goals.v1')) {
     const g = obj(dump['goals.v1']);
     f['life/goals.md'] = `# Seasons of life\n\n${arr(g.goals).map((x) => `## ${str(x.title)} (${str(x.horizon)}, ${str(x.area)}, by ${str(x.by)})${x.done ? ' ✓' : ''}\n\n${x.why ? `${str(x.why)}\n\n` : ''}${arr(g.milestones).filter((m) => m.goal === x.id).map((m) => `- [${m.done ? 'x' : ' '}] ${str(m.quarter)}: ${str(m.title)}`).join('\n')}\n`).join('\n')}`;
+    const ci = obj(g.checkins);
+    const titles = Object.fromEntries(arr(g.goals).map((x) => [str(x.id), str(x.title)]));
+    const STATE: Record<string, string> = { on: 'on track', behind: 'behind', done: 'done', drop: 'let go' };
+    const qs = Object.keys(ci).sort();
+    if (qs.length) f['life/goals.md'] += `\n# Check-ins\n\n${qs.map((q) => { const c = obj(ci[q]); return `## ${q}\n\n${c.line ? `${str(c.line)}\n\n` : ''}${Object.entries(obj(c.goals)).map(([id, v]) => { const o = obj(v); return `- ${titles[id] ?? 'A goal since removed'}: ${STATE[str(o.state)] ?? str(o.state)}${o.note ? ` (${str(o.note)})` : ''}`; }).join('\n')}\n`; }).join('\n')}`;
   }
   if (has('day.v1')) {
     const d = obj(dump['day.v1']);

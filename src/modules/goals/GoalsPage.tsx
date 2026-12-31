@@ -4,10 +4,10 @@ import { CountUp, embers } from '../../shell/fx';
 import { rise } from '../../shell/lamp';
 import {
   areaOfMilestone, dayT, defaultBy, goalProgress, groupByArea, lanternTs, milestonesIn, nextQuarter, planningSeason, quarterLabel,
-  quarterOf, quarterSpans, roadLine, roadOutline, roadPoint, ROAD, seasonProgress, seasonReview, signpostSlots,
+  checkinGoals, checkinQuarter, quarterOf, quarterSpans, roadLine, roadOutline, roadPoint, ROAD, seasonProgress, seasonReview, signpostSlots,
 } from './logic';
 import { useGoals } from './store';
-import { AREA_INFO, HORIZONS, LIFE_AREAS, type Goal, type Horizon, type LifeArea, type Milestone, type Quarter } from './types';
+import { AREA_INFO, HORIZONS, LIFE_AREAS, type CheckState, type Goal, type Horizon, type LifeArea, type Milestone, type Quarter } from './types';
 import '../../styles/cabin.css';
 import '../../styles/goals.css';
 
@@ -53,6 +53,8 @@ export default function GoalsPage() {
       </section>
 
       <TheRoad goals={s.goals} milestones={s.milestones} today={today} onEdit={edit} />
+
+      <CheckInPanel today={today} />
 
       {showPlan && <PlanPanel today={today} onEdit={edit} onClose={planningSeason(today) ? undefined : () => setPlanOpen(false)} />}
 
@@ -601,5 +603,70 @@ function MilestoneSheet({ init, today, onClose, onNewGoal }: { init: Extract<Edi
         <span className="gl-lit-l" />{done ? 'Lit — it’s done' : 'Not yet lit'}
       </button>
     </Sheet>
+  );
+}
+
+const STATES: { k: CheckState; label: string }[] = [
+  { k: 'on', label: 'On track' }, { k: 'behind', label: 'Behind' }, { k: 'done', label: 'Done' }, { k: 'drop', label: 'Let go' },
+];
+
+/** The quarterly check-in: open the last two weeks of a season and the first two of the next. Each goal gets an honest state and a line. */
+function CheckInPanel({ today }: { today: string }) {
+  const s = useGoals();
+  const q = checkinQuarter(today);
+  const [open, setOpen] = useState(true);
+  if (!q) return null;
+  const goals = checkinGoals(s.goals, q);
+  const ci = s.checkins?.[q];
+  const set = (g: Goal, state: CheckState) => {
+    s.checkIn(q, { goal: g.id, state });
+    // "Done" is a real finish: light the goal too (once). "Let go" only records it; the goal stays on the road.
+    if (state === 'done' && !g.done) s.toggleGoal(g.id, today);
+  };
+  const decided = goals.filter((g) => ci?.goals[g.id]).length;
+  const label = quarterLabel(q, Number(today.slice(0, 4)));
+  return (
+    <section className="panel gl-check rise" style={rise(1)} aria-labelledby="gl-check-h">
+      <header className="gl-check-h">
+        <div>
+          <p className="panel-t" id="gl-check-h">The {label} check-in</p>
+          <p className="dim">{q === quarterOf(today) ? 'The season is closing.' : 'The season just ended.'} Say where each goal stands, honestly. {goals.length ? `${decided} of ${goals.length} checked.` : ''}</p>
+        </div>
+        <button className="btn ghost sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>{open ? 'Fold away' : 'Open'}</button>
+      </header>
+      {open && (
+        <>
+          {!goals.length ? <p className="dim">No one-year goals for {q.slice(0, 4)} yet. Set some from “A new goal”, and the next check-in will ask after them.</p> : (
+            <ul className="gl-check-list">
+              {goals.map((g) => {
+                const mine = ci?.goals[g.id];
+                return (
+                  <li key={g.id} style={ac(g.area)} className={mine ? `st-${mine.state}` : ''}>
+                    <span className="gl-check-t"><i aria-hidden>{AREA_INFO[g.area].glyph}</i>{g.title}</span>
+                    <span className="gl-check-states" role="radiogroup" aria-label={`Where ${g.title} stands`}>
+                      {STATES.map((x) => (
+                        <button key={x.k} role="radio" aria-checked={mine?.state === x.k} className={mine?.state === x.k ? 'on' : ''} onClick={() => set(g, x.k)}>{x.label}</button>
+                      ))}
+                    </span>
+                    {mine && <NoteField value={mine.note} placeholder="One line: why, or what changes next season" onSave={(note) => s.checkIn(q, { goal: g.id, note })} />}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <NoteField value={ci?.line} placeholder={`The season in one line`} onSave={(line) => s.checkIn(q, { line })} big />
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Saved when you leave the box. */
+function NoteField({ value, placeholder, onSave, big }: { value?: string; placeholder: string; onSave: (v: string) => void; big?: boolean }) {
+  const [v, setV] = useState(value ?? '');
+  useEffect(() => { setV(value ?? ''); }, [value]);
+  return (
+    <input className={big ? 'gl-check-line' : 'gl-check-note'} value={v} maxLength={200} placeholder={placeholder} aria-label={placeholder}
+      onChange={(e) => setV(e.target.value)} onBlur={() => { if (v !== (value ?? '')) onSave(v); }} />
   );
 }

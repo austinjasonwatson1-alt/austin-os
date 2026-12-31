@@ -6,6 +6,7 @@ import { go } from '../../shell/router';
 import { HealthPanel } from '../feeds/FeedsUI';
 import { AreaArt } from './AreaArt';
 import { JobCountdown, JobHQ } from './JobHQ';
+import { hiredOf } from './jobLogic';
 import { BodyTally, ProjectsGallery, ProjectsTally } from './Projects';
 import { MoneyPanel } from '../money/MoneyPage';
 import { fmtMins } from '../ledger/logic';
@@ -46,7 +47,7 @@ export function AreaPage({ config }: { config: AreaConfig }) {
         <div className="area-copy">
           <div className="page-eyebrow">The Homestead · {config.name}</div>
           <h1 className="hero-title">The{' '}<br /><em>{config.word}</em></h1>
-          <p className="hero-line">{config.lede}</p>
+          <p className="hero-line">{config.id === 'office' && hiredOf(a.items) ? 'The search is won. A quiet desk now: wins and notes from the work, kept apart from the writing.' : config.lede}</p>
           {config.kinds.length > 0 && <div className="area-log">
             {config.kinds.map((k) => (
               <div key={k.k} className="clog" style={{ '--kc': k.color } as CSSProperties}>

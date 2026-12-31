@@ -22,17 +22,20 @@ export interface HallInput {
   chapel: Record<string, ChapelDay>;
   prayers: Prayer[];
   sprints?: Sprint[];
+  /** The job search won (the Office's `hired`), with how long it took. */
+  hired?: { date: string; days: number; applications: number };
   /** Today, for tests; a date after it is never a trophy date. */
   today?: string;
 }
 
-export type Wing = 'writing' | 'reading' | 'manuscript' | 'road' | 'chapel';
+export type Wing = 'writing' | 'reading' | 'manuscript' | 'road' | 'chapel' | 'homestead';
 export const WINGS: { id: Wing; name: string }[] = [
   { id: 'writing', name: 'The Writing Life' },
   { id: 'reading', name: 'The Reader' },
   { id: 'manuscript', name: 'The Manuscript' },
   { id: 'road', name: 'The Road' },
   { id: 'chapel', name: 'The Chapel' },
+  { id: 'homestead', name: 'The Homestead' },
 ];
 
 /** A personal best: one number, what it was, and when. */
@@ -199,6 +202,13 @@ export function hallOfRecords(h: HallInput): { records: Record_[]; trophies: Tro
   add({ id: 'chapel-40', wing: 'chapel', name: 'Forty Days', desc: 'Forty days in a row in the Chapel.', earned: candle >= 40, date: runDate(40), tier: 3, have: candle, need: 40 });
   add({ id: 'chapel-answer', wing: 'chapel', name: 'Answered', desc: 'The first prayer marked answered.', earned: answered.length > 0, date: nthDate(answered.map((p) => p.answeredOn), 1), tier: 2 });
   add({ id: 'chapel-10', wing: 'chapel', name: 'A Book of Answers', desc: 'Ten prayers answered.', earned: answered.length >= 10, date: nthDate(answered.map((p) => p.answeredOn), 10), tier: 3, have: answered.length, need: 10 });
+
+  /* ---- the homestead ---- */
+  // Only once it happens: a locked "get hired" medal would hang there forever after.
+  if (h.hired) {
+    add({ id: 'home-hired', wing: 'homestead', name: 'The Offer Taken', desc: `The job search, won: ${h.hired.days} days and ${h.hired.applications} applications.`, earned: true, date: h.hired.date, tier: 3 });
+    records.push({ wing: 'homestead', name: 'Job search', value: `${h.hired.days} days`, detail: `${h.hired.applications} applications`, date: h.hired.date });
+  }
 
   return { records, trophies };
 }

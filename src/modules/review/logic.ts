@@ -240,10 +240,10 @@ export function yearToClose(today: string): number | null {
   return m === 12 ? y : m === 1 ? y - 1 : null;
 }
 
-export interface CloseStep { k: 'look' | 'reflect' | 'letter' | 'reading' | 'goals' | 'seal'; label: string; done: boolean }
+export interface CloseStep { k: 'look' | 'reflect' | 'letter' | 'reading' | 'goals' | 'carry' | 'seal'; label: string; done: boolean }
 
 /** How far the closing has come: looked back, the three questions, the letter, next year's reading goal and goals, the seal. */
-export function closeSteps(c: YearClose | undefined, next: { readingGoal?: number; goals: number }, looked: boolean): { steps: CloseStep[]; done: number } {
+export function closeSteps(c: YearClose | undefined, next: { readingGoal?: number; goals: number; carryLeft?: number }, looked: boolean): { steps: CloseStep[]; done: number } {
   const filled = (s?: string) => Boolean(s && s.trim());
   const steps: CloseStep[] = [
     { k: 'look', label: 'Look back', done: looked || Boolean(c?.closedAt) },
@@ -251,9 +251,34 @@ export function closeSteps(c: YearClose | undefined, next: { readingGoal?: numbe
     { k: 'letter', label: 'The Keeper’s letter', done: Boolean(c?.letter?.text) },
     { k: 'reading', label: 'A reading goal', done: Boolean(next.readingGoal) },
     { k: 'goals', label: 'Goals for the year', done: next.goals > 0 },
+    { k: 'carry', label: 'Keep or let go', done: next.carryLeft === 0 || Boolean(c?.closedAt) },
     { k: 'seal', label: 'Seal it', done: Boolean(c?.closedAt) },
   ];
   return { steps, done: steps.filter((x) => x.done).length };
+}
+
+export type Verdict = 'keep' | 'change' | 'drop';
+export interface CarryItem { key: string; kind: 'habit' | 'goal'; id: string; title: string; verdict?: Verdict }
+
+/**
+ * What rolls into the new year, decided one by one: every habit still running, and every one-year goal
+ * of the year closed that wasn't reached. Keys are `h:<id>` / `g:<id>`, as stored in `YearClose.carry`.
+ * A goal already carried (its target now in the next year) still shows, with its verdict.
+ */
+export function carryItems(
+  habits: { id: string; name: string; archived?: boolean }[],
+  goals: { id: string; title: string; horizon: string; by: string; done?: string }[],
+  year: number,
+  verdicts: Record<string, Verdict> = {},
+): CarryItem[] {
+  const out: CarryItem[] = habits.filter((h) => !h.archived || verdicts[`h:${h.id}`] === 'drop')
+    .map((h) => ({ key: `h:${h.id}`, kind: 'habit' as const, id: h.id, title: h.name, verdict: verdicts[`h:${h.id}`] }));
+  for (const g of goals) {
+    const key = `g:${g.id}`;
+    const open = g.horizon === '1y' && !g.done && g.by.startsWith(`${year}-`);
+    if (open || verdicts[key]) out.push({ key, kind: 'goal', id: g.id, title: g.title, verdict: verdicts[key] });
+  }
+  return out;
 }
 
 /** One-year goals that belong to `year` (their target day falls in it). */

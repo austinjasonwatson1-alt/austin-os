@@ -40,6 +40,10 @@ export default function CabinHome() {
         <Lamp mins={mins} grade={g} loaded={loaded} />
       </section>
 
+      {/* 2027 is the querying year: the road to an agent leads, the minutes follow. */}
+      <div className="rise" style={rise(2)}><QueryReady /></div>
+      <div className="rise" style={rise(2)}><RoadMap /></div>
+
       <div className="home-grid">
         <WeekSky date={today} />
         <div className="home-stack rise" style={rise(3)}>
@@ -51,8 +55,6 @@ export default function CabinHome() {
         <Mix today={today} />
       </div>
 
-      <div className="rise" style={rise(6)}><QueryReady /></div>
-      <div className="rise" style={rise(6)}><RoadMap /></div>
       <div className="rise" style={rise(6)}><Constellations /></div>
 
       <h2 className="section-h rise" style={rise(6)}>Rooms in the cabin</h2>

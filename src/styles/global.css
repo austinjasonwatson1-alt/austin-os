@@ -657,3 +657,12 @@ input::-webkit-calendar-picker-indicator { filter: invert(.8) sepia(.5) saturate
 .confirm-t { margin: 0 0 8px; font-family: var(--display); font-size: 21px; line-height: 1.25; }
 .confirm-d { margin: 0 0 6px; color: var(--bone-dim); font-size: 14px; white-space: pre-line; }
 .confirm-sheet .sheet-actions { margin-top: 18px; }
+
+/* Bare inputs outside a .field (inline adds, check-in lines): the same dark well as every other field. */
+.cy-add input, .cy-add select, .cy-carry-edit input, .gl-check-note, .gl-check-line {
+  width: 100%; min-width: 0; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line-strong);
+  background: rgba(5, 7, 12, .55); color: var(--bone); outline: none; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); transition: border-color .15s, box-shadow .15s;
+}
+.cy-add input:focus, .cy-add select:focus, .cy-carry-edit input:focus, .gl-check-note:focus, .gl-check-line:focus { border-color: rgba(232, 168, 75, .6); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35), 0 0 0 3px rgba(232, 168, 75, .12); }
+.cy-add input::placeholder, .cy-carry-edit input::placeholder, .gl-check-note::placeholder, .gl-check-line::placeholder { color: var(--bone-faint); }
+.cy-add select { width: auto; }

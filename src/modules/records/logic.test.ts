@@ -91,3 +91,11 @@ describe('contest trophy date', () => {
     expect(hallOfRecords({ ...empty, contests: [past], today: '2026-12-16' }).trophies.find((x) => x.id === 'road-contest')!.date).toBe('2026-10-01');
   });
 });
+
+describe('the homestead wing', () => {
+  it('hangs the hired trophy only once it happens', () => {
+    expect(hallOfRecords(empty).trophies.some((t) => t.wing === 'homestead')).toBe(false);
+    const t = hallOfRecords({ ...empty, hired: { date: '2026-12-20', days: 70, applications: 41 } }).trophies.find((x) => x.id === 'home-hired')!;
+    expect(t).toMatchObject({ earned: true, date: '2026-12-20', tier: 3 });
+  });
+});
