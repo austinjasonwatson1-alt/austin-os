@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke.cjs"
+    "smoke": "node scripts/smoke.cjs",
+    "query:import": "node scripts/querying/import.mjs",
+    "query:check": "node scripts/querying/check.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

@@ -2,3 +2,7 @@ node_modules
 dist
 *.local
 .DS_Store
+
+# Query data is private and this repo is public: agents, log, letters, packets.
+querying/*
+!querying/README.md

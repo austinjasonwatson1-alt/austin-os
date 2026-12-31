@@ -29,5 +29,5 @@ function precache(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), precache()],
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  test: { environment: 'node', include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'] },
 });
