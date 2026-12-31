@@ -3,10 +3,18 @@
 Shared by chapters.py, mentions.py and check_report.py. Standard library only.
 Nothing in this folder may open a manuscript for writing.
 """
+from __future__ import annotations  # keeps it running on the Python 3.9 that ships with Macs
+
 import hashlib
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
+
+# Curly quotes print properly on Windows too.
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, 'reconfigure'):
+        _s.reconfigure(encoding='utf-8')
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BOOK = ROOT / 'writing' / 'the-life-i-deserve'
