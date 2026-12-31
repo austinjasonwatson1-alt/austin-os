@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { kvGet, markDeleted, saveWithSnapshot } from '../../core/storage';
 import { carried } from './logic';
-import { DEFAULT_GOALS, type Goal, type GoalsData, type Milestone } from './types';
+import { DEFAULT_GOALS, type CheckState, type Goal, type GoalsData, type Milestone } from './types';
 
 export const KEY = 'goals.v1';
 
@@ -21,13 +21,15 @@ interface GoalsState extends GoalsData {
   carry: (id: string, to?: string) => void;
   /** Let a milestone go: kept on record, no longer open. */
   letGo: (id: string, day: string) => void;
+  /** Set a goal's state in a quarter's check-in, or the season's line. */
+  checkIn: (q: string, p: { goal?: string; state?: CheckState; note?: string; line?: string }) => void;
 }
 
 const rnd = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
 export const useGoals = create<GoalsState>((set, get) => {
   // Never write before the saved copy has been read: that would replace real data with defaults.
-  const persist = () => { if (get().loaded) void saveWithSnapshot(KEY, { goals: get().goals, milestones: get().milestones } satisfies GoalsData); };
+  const persist = () => { if (get().loaded) void saveWithSnapshot(KEY, { goals: get().goals, milestones: get().milestones, ...(get().checkins ? { checkins: get().checkins } : {}) } satisfies GoalsData); };
   const patchM = (id: string, f: (m: Milestone) => Milestone) => { set({ milestones: get().milestones.map((m) => (m.id === id ? f(m) : m)) }); persist(); };
 
   return {
@@ -86,5 +88,19 @@ export const useGoals = create<GoalsState>((set, get) => {
     carry(id, to) { patchM(id, (m) => carried(m, to)); },
 
     letGo(id, day) { patchM(id, (m) => ({ ...m, dropped: day })); },
+
+    checkIn(q, p) {
+      const all = get().checkins ?? {};
+      const cur = all[q] ?? { goals: {}, edited: '' };
+      const goals = { ...cur.goals };
+      if (p.goal) {
+        const prev = goals[p.goal];
+        const state = p.state ?? prev?.state;
+        if (state) goals[p.goal] = { state, ...(p.note !== undefined ? (p.note.trim() ? { note: p.note.trim() } : {}) : prev?.note ? { note: prev.note } : {}) };
+      }
+      const line = p.line !== undefined ? p.line.trim() || undefined : cur.line;
+      set({ checkins: { ...all, [q]: { goals, ...(line ? { line } : {}), edited: new Date().toISOString() } } });
+      persist();
+    },
   };
 });

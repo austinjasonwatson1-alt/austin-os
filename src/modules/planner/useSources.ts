@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { addDays } from '../../core/dates';
+import { hiredOf } from '../areas/jobLogic';
 import { nextOccurrence } from '../areas/logic';
 import { AREA_STORES } from '../areas/store';
 import { isOpen, quarterOf } from '../goals/logic';
@@ -41,7 +42,8 @@ export function useSources(today: string): { ready: boolean; sourcesFor: (monday
         milestones: goals.milestones.filter((m) => isOpen(m) && m.quarter === quarterOf(monday)).map((m) => ({ id: m.id, title: m.title, area: goals.goals.find((g) => g.id === m.goal)?.area ?? '' })),
         deadlines: ledger.deadlines,
         contests: pub.contests.filter((c) => c.status === 'considering' && c.deadline),
-        interviews: office.items.filter((i) => i.list === 'interviews' && i.when).map((i) => ({ id: i.id, text: i.text, when: i.when! })),
+        // Once he's hired the search is over, and its interviews with it.
+        interviews: hiredOf(office.items) ? [] : office.items.filter((i) => i.list === 'interviews' && i.when).map((i) => ({ id: i.id, text: i.text, when: i.when! })),
         family: hearth.items.filter((i) => i.list === 'dates' && i.when).map((i) => ({ id: i.id, text: i.text, when: nextOccurrence(i.when!, from, true) })),
         goals: goals.goals.filter((g) => !g.done && g.by),
         chapter: nextChapter(ms.manuscripts.find((m) => m.id === ms.active) ?? ms.manuscripts[0]),

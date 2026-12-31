@@ -10,8 +10,10 @@ import { useDrafts } from '../drafts/store';
 import { hallOfRecords, latest, nearest, WINGS, type Trophy, type Wing } from './logic';
 import '../../styles/cabin.css';
 import '../../styles/hall.css';
+import { AREA_STORES } from '../areas/store';
+import { hiredOf, searchSummary } from '../areas/jobLogic';
 
-const GLYPH: Record<Wing, string> = { writing: '✒', reading: '❧', manuscript: '❡', road: '✉', chapel: '✝' };
+const GLYPH: Record<Wing, string> = { writing: '✒', reading: '❧', manuscript: '❡', road: '✉', chapel: '✝', homestead: '⌂' };
 const when = (d?: string, month = false) => (d ? parseISO(d).toLocaleDateString(undefined, month ? { month: 'long', year: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 
 /** The Hall of Records: personal bests and trophies from every part of the homestead. */
@@ -25,11 +27,19 @@ export default function HallPage() {
   useEffect(() => { void ledger.load(); void shelf.load(); void mss.load(); void pub.load(); void chapel.load(); void drafts.load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ready = ledger.loaded && shelf.loaded && mss.loaded && pub.loaded && chapel.loaded && drafts.loaded;
 
+  const office = AREA_STORES.office();
+  useEffect(() => { void AREA_STORES.office.getState().load(); }, []);
+  const hired = useMemo(() => {
+    const h = hiredOf(office.items);
+    if (!h) return undefined;
+    const sum = searchSummary(office.items, office.days, h.date);
+    return { date: h.date, days: sum.days, applications: sum.applications };
+  }, [office.items, office.days]);
   const hall = useMemo(() => hallOfRecords({
     days: ledger.days, thresholds: ledger.thresholds, weekly: ledger.weekly,
     books: shelf.books, goals: shelf.goals ?? {}, manuscripts: mss.manuscripts,
-    queries: pub.queries, contests: pub.contests, chapel: chapel.days, prayers: chapel.prayers, sprints: drafts.sprints,
-  }), [drafts.sprints, ledger.days, ledger.thresholds, ledger.weekly, shelf.books, shelf.goals, mss.manuscripts, pub.queries, pub.contests, chapel.days, chapel.prayers]);
+    queries: pub.queries, contests: pub.contests, chapel: chapel.days, prayers: chapel.prayers, sprints: drafts.sprints, hired,
+  }), [hired, drafts.sprints, ledger.days, ledger.thresholds, ledger.weekly, shelf.books, shelf.goals, mss.manuscripts, pub.queries, pub.contests, chapel.days, chapel.prayers]);
 
   if (!ready) return null;
   const earned = hall.trophies.filter((t) => t.earned).length;
@@ -71,6 +81,7 @@ export default function HallPage() {
         const recs = hall.records.filter((r) => r.wing === w.id);
         const tro = hall.trophies.filter((t) => t.wing === w.id);
         const got = tro.filter((t) => t.earned).length;
+        if (!recs.length && !tro.length) return null;
         return (
           <section key={w.id} className="wing rise" style={rise(3 + i)} aria-labelledby={`wing-${w.id}`}>
             <div className="wing-h">

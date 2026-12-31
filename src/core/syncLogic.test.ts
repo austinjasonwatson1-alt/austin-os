@@ -131,6 +131,8 @@ describe('goals sync', () => {
     const out = syncMerge({ 'goals.v1': { goals: [{ id: 'g-1' }], milestones: [] } }, { 'goals.v1': { goals: [{ id: 'g-2' }], milestones: [{ id: 'ms-1' }] } }) as Record<string, { goals: unknown[]; milestones: unknown[] }>;
     expect(out['goals.v1'].goals).toHaveLength(2);
     expect(out['goals.v1'].milestones).toHaveLength(1);
+    const ci = syncMerge({ 'goals.v1': { goals: [], milestones: [], checkins: { '2027-Q1': { goals: { a: { state: 'on' } }, edited: '2' } } } }, { 'goals.v1': { goals: [], milestones: [], checkins: { '2026-Q4': { goals: {}, edited: '1' } } } }) as Record<string, { checkins: Record<string, unknown> }>;
+    expect(Object.keys(ci['goals.v1'].checkins).sort()).toEqual(['2026-Q4', '2027-Q1']);
   });
 });
 

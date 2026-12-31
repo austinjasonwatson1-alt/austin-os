@@ -30,3 +30,10 @@ describe('the morning brief', () => {
     expect(morningBrief({ ...base, interview: { text: 'Now', in: 0, prepped: 5, of: 5 } })[1]).toMatchObject({ title: 'Interview today', done: true });
   });
 });
+
+describe('the brief once hired', () => {
+  it('drops the job search and its interviews', () => {
+    const rows = morningBrief({ ...base, hired: true, interview: { text: 'Acme', in: 1, prepped: 0, of: 4 } });
+    expect(rows.map((r) => r.title)).toEqual(['The page', 'The chapel', 'Cooper, Shadow and you']);
+  });
+});

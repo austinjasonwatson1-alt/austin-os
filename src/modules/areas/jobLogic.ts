@@ -69,3 +69,30 @@ export function upcomingInterviews(items: { id: string; list: string; text: stri
     .map((i) => ({ id: i.id, text: i.text, when: i.when!, in: Math.round((Date.parse(`${i.when}T12:00:00`) - Date.parse(`${today}T12:00:00`)) / 86_400_000), prepped: PREP.filter((p) => i.checks?.includes(p.k)).length }))
     .sort((a, b) => a.when.localeCompare(b.when));
 }
+
+/* ---------------- hired: the search sealed as a win ---------------- */
+
+/** The job taken: an Office item in list `hired` (text: the role, if he gave one; date: the day he said yes). */
+export function hiredOf(items: { list: string; text: string; date: string }[]): { date: string; text: string } | null {
+  const h = items.filter((i) => i.list === 'hired').sort((a, b) => a.date.localeCompare(b.date))[0];
+  return h ? { date: h.date, text: h.text.trim() } : null;
+}
+
+/** The whole search in numbers, from the first day to the day he was hired. */
+export function searchSummary(
+  items: { list: string; status?: string; when?: string }[],
+  days: Record<string, Record<string, number>>,
+  hiredOn: string,
+  start = JOB_START,
+): { days: number; applications: number; interviews: number; followups: number; referrals: number; movesDays: number } {
+  const span = Math.max(1, Math.round((Date.parse(`${hiredOn}T12:00:00`) - Date.parse(`${start}T12:00:00`)) / 86_400_000) + 1);
+  let applied = 0, followups = 0, referrals = 0, movesDays = 0;
+  for (const [d, v] of Object.entries(days)) {
+    if (d < start || d > hiredOn) continue;
+    applied += v.apply ?? 0; followups += v.followup ?? 0; referrals += v.referral ?? 0;
+    if (MOVES.some((m) => (v[m.k] ?? 0) > 0)) movesDays++;
+  }
+  // Applications: the larger of what the pipeline holds and the moves counted, so neither undercounts.
+  const inPipe = items.filter((i) => i.list === 'apps' && i.status && i.status !== 'saved').length;
+  return { days: span, applications: Math.max(applied, inPipe), interviews: items.filter((i) => i.list === 'interviews').length, followups, referrals, movesDays };
+}

@@ -15,7 +15,7 @@ import { useKennel } from '../modules/kennel/store';
 import { useRefs } from '../modules/refs/store';
 import { useShelf } from '../modules/shelf/store';
 import { kindOf, parseSceneCapture } from '../modules/refs/logic';
-import { jobClock, movesOn } from '../modules/areas/jobLogic';
+import { hiredOf, jobClock, movesOn } from '../modules/areas/jobLogic';
 
 const MOVE_DONE: Record<Move, (n: number) => string> = {
   brief: () => 'Brief read.',
@@ -93,7 +93,10 @@ export function DeepLinkPage({ link }: { link: DeepLink }) {
       if (!office.loaded || !hearth.loaded || !kennel.loaded) return;
       done.current = true;
       const day = todayISO();
-      if (link.kind === 'move') {
+      if (link.kind === 'move' && hiredOf(office.items)) {
+        // An old Shortcut after the offer: count nothing, say why.
+        setMsg({ big: 'The search is over.', small: 'You got the job, so job-search moves aren’t counted any more. You can delete this Shortcut.' });
+      } else if (link.kind === 'move') {
         const cur = office.days[day]?.[link.move] ?? 0;
         office.setMinutes(day, link.move, cur + link.n);
         const made = movesOn(AREA_STORES.office.getState().days, day);

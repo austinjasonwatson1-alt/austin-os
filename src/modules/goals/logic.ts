@@ -2,7 +2,7 @@
 
 import { addDays, daysUntil, iso, parseISO } from '../../core/dates';
 import type { Describer } from '../../core/restoreLogic';
-import { LIFE_AREAS, type Goal, type GoalsData, type Horizon, type LifeArea, type Milestone, type Quarter } from './types';
+import { LIFE_AREAS, type CheckIn, type Goal, type GoalsData, type Horizon, type LifeArea, type Milestone, type Quarter } from './types';
 
 /* ---------------- quarters ---------------- */
 
@@ -253,3 +253,32 @@ export const describeGoals: Describer = {
     return `${g} goal${g === 1 ? '' : 's'} · ${m} milestone${m === 1 ? '' : 's'}`;
   },
 };
+
+/* ---------------- quarterly check-ins ---------------- */
+
+/** Which quarter to check in on: the one ending within two weeks, or the one just gone in the first two weeks of the next. */
+export function checkinQuarter(today: string): Quarter | null {
+  const q = quarterOf(today);
+  if (daysLeftInQuarter(today) <= 13) return q;
+  if (daysUntil(today, quarterRange(q).start) <= 13) return prevQuarter(q);
+  return null;
+}
+
+/** The goals a quarter's check-in looks at: one-year goals for that year, open or reached during it. */
+export function checkinGoals<G extends { horizon: string; by: string; done?: string }>(goals: G[], q: Quarter): G[] {
+  const { start, end } = quarterRange(q);
+  const year = q.slice(0, 4);
+  return goals.filter((g) => g.horizon === '1y' && g.by.startsWith(`${year}-`) && (!g.done || (g.done >= start && g.done <= end)));
+}
+
+/** Sync: per quarter, the newest check-in wins; goals and the line missing on that side are filled from the other. */
+export function mergeCheckins(l: Record<string, CheckIn> = {}, r: Record<string, CheckIn> = {}): Record<string, CheckIn> {
+  const out: Record<string, CheckIn> = { ...r };
+  for (const [q, a] of Object.entries(l)) {
+    const b = out[q];
+    if (!b) { out[q] = a; continue; }
+    const [win, lose] = (a.edited ?? '') >= (b.edited ?? '') ? [a, b] : [b, a];
+    out[q] = { ...lose, ...win, goals: { ...(lose.goals ?? {}), ...(win.goals ?? {}) }, line: win.line ?? lose.line };
+  }
+  return out;
+}

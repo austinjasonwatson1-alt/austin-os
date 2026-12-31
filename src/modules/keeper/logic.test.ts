@@ -84,6 +84,11 @@ describe('the richer briefing', () => {
     projects: [{ name: 'Road to the NFL', kind: 'Game', stage: 'shipped' }], dates: [{ text: 'Mom’s birthday', in: 11 }], ready: { pct: 50, next: 'every chapter revised' },
     words: { '2026-12-05': 750, '2026-11-20': 1200 },
   };
+  it('once hired, says the search is over instead of coaching it', () => {
+    const b = briefing({ ...base, life: { work: {}, learning: {}, body: {}, family: {}, walks: {}, steps: {}, sleep: {} }, more: { ...more, hired: { date: '2026-12-20', role: 'Product manager', days: 70, applications: 41, interviews: 6 } } }, DEFAULT_ALLOW);
+    expect(b).toContain('job search is over: he was hired on 2026-12-20 (Product manager), after 70 days, 41 applications and 6 interviews');
+    expect(b).not.toContain('JOB SEARCH:');
+  });
   it('shows the long view, words, the job search, the schedule, the day and what is coming', () => {
     const b = briefing({ ...base, life: { work: { '2026-12-05': 3 }, learning: {}, body: {}, family: {}, walks: {}, steps: {}, sleep: {} }, more }, DEFAULT_ALLOW);
     expect(b).toContain('Weekly totals, last 8 weeks');

@@ -267,3 +267,19 @@ describe('words written', () => {
     expect(yearWords({ '2026-11-01': { words: 500 }, '2026-11-02': { words: 1200, writing: 30 }, '2025-12-31': { words: 99 }, '2026-11-03': { writing: 10 } }, 2026)).toEqual({ total: 1700, best: { date: '2026-11-02', words: 1200 }, daysWritten: 2 });
   });
 });
+
+describe('this year against last', () => {
+  it('sets the year so far against the same stretch of last year', async () => {
+    const { vsLastYear } = await import('./logic');
+    const days = { '2026-01-01': { writing: 60, words: 500 }, '2026-01-05': { writing: 60 }, '2026-01-20': { writing: 999 }, '2027-01-01': { writing: 90, words: 800 }, '2027-01-03': { editing: 60 } };
+    const r = vsLastYear(days, '2027-01-05');
+    expect(r.now).toEqual({ mins: 150, logged: 2, words: 800 });
+    expect(r.prev).toEqual({ mins: 120, logged: 2, words: 500 });
+    expect(r.pct).toBe(25);
+  });
+  it('has nothing to compare in a first year, and reads Feb 29 as Feb 28', async () => {
+    const { vsLastYear } = await import('./logic');
+    expect(vsLastYear({ '2027-01-01': { writing: 30 } }, '2027-01-02').prev).toBeNull();
+    expect(vsLastYear({ '2027-02-28': { writing: 30 }, '2028-01-01': { writing: 10 } }, '2028-02-29').prev?.mins).toBe(30);
+  });
+});

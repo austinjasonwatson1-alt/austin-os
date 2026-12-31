@@ -15,6 +15,8 @@ import type { Allow } from '../modules/keeper/logic';
 import '../styles/cabin.css';
 import '../styles/homestead.css';
 import '../styles/settings.css';
+import { AREA_STORES } from '../modules/areas/store';
+import { hiredOf } from '../modules/areas/jobLogic';
 
 /** Settings: reminders, quick-log links for Siri, encrypted cloud sync, sky & sound. */
 export default function SettingsPage() {
@@ -55,7 +57,7 @@ function Reminders() {
       <label className="switch">
         <input type="checkbox" checked={on} disabled={perm === 'unsupported' || perm === 'denied'} onChange={(e) => (e.target.checked ? void turnOn() : s.setReminders(false))} />
         <span className="switch-ui" aria-hidden />
-        <span><b>Gentle reminders</b><small>A morning note with the day ahead (days to March 1, moves made, a birthday coming up); from 8pm, one nudge if nothing’s been tended, or a reminder to close the day; the Sunday review; query follow-ups; contest deadlines in three days. Each one at most once a day.</small></span>
+        <span><b>Gentle reminders</b><small>A morning note with the day ahead (the page, the chapel, a birthday coming up); from 8pm, one nudge if nothing’s been tended, or a reminder to close the day; the Sunday review; query follow-ups; contest deadlines in three days. Each one at most once a day.</small></span>
       </label>
       <p className="set-note">
         {perm === 'unsupported' ? 'This browser can’t show notifications.'
@@ -67,6 +69,9 @@ function Reminders() {
 }
 
 function QuickLinks() {
+  const office = AREA_STORES.office();
+  useEffect(() => { void AREA_STORES.office.getState().load(); }, []);
+  const hired = Boolean(hiredOf(office.items));
   const base = window.location.href;
   const root = base.replace(/#.*$/, '');
   const [copied, setCopied] = useState('');
@@ -77,12 +82,12 @@ function QuickLinks() {
       { label: '30 minutes of editing', href: logLink(base, 30, 'editing') },
       { label: 'Start lamp mode', href: `${root}#/lamp` },
     ] },
-    { title: 'The job search', links: [
+    ...(hired ? [] : [{ title: 'The job search', links: [
       { label: 'Read the recruiter’s brief', href: moveLink(base, 'brief') },
       { label: 'Sent an application', href: moveLink(base, 'apply') },
       { label: 'Sent a follow-up', href: moveLink(base, 'followup') },
       { label: 'Asked for a referral', href: moveLink(base, 'referral') },
-    ] },
+    ] }]),
     { title: 'Faith, the dogs and family', links: [
       { label: '10 minutes of prayer', href: logLink(base, 10, 'prayer') },
       { label: 'Walked Cooper and Shadow, 30 minutes', href: walkLink(base, 30) },

@@ -12,6 +12,8 @@ export interface ReminderInput {
   /** The morning brief: days to March 1, moves made, and the next date that matters. */
   jobDaysLeft?: number;
   movesToday?: number;
+  /** Hired: the morning note drops the countdown and the moves. */
+  hired?: boolean;
   nextDate?: { text: string; in: number } | null;
   interview?: { text: string; in: number } | null;
   /** How many parts of life were tended today (the whole-life streak), and whether the day is sealed. */
@@ -29,11 +31,11 @@ export function dueReminders(i: ReminderInput): Reminder[] {
   if (i.hour >= 7 && i.hour < 11 && i.jobDaysLeft !== undefined) {
     const bits = [
       i.writingToday ? `${i.writingToday}m written` : 'The page is waiting',
-      i.interview && i.interview.in <= 3 ? (i.interview.in === 0 ? `Interview today: ${i.interview.text}` : `${i.interview.text} in ${i.interview.in} day${i.interview.in === 1 ? '' : 's'}`) : '',
-      `${i.movesToday ?? 0} of 4 moves`,
+      !i.hired && i.interview && i.interview.in <= 3 ? (i.interview.in === 0 ? `Interview today: ${i.interview.text}` : `${i.interview.text} in ${i.interview.in} day${i.interview.in === 1 ? '' : 's'}`) : '',
+      i.hired ? '' : `${i.movesToday ?? 0} of 4 moves`,
       i.nextDate && i.nextDate.in <= 14 ? (i.nextDate.in === 0 ? `${i.nextDate.text} is today` : `${i.nextDate.text} in ${i.nextDate.in} day${i.nextDate.in === 1 ? '' : 's'}`) : '',
     ].filter(Boolean);
-    out.push({ id: 'morning', path: '/day', title: i.jobDaysLeft > 0 ? `${i.jobDaysLeft} days to March 1` : 'Good morning', body: bits.join(' · ') });
+    out.push({ id: 'morning', path: '/day', title: !i.hired && i.jobDaysLeft > 0 ? `${i.jobDaysLeft} days to March 1` : 'Good morning', body: bits.join(' · ') });
   }
   if (nothing) {
     out.push({ id: 'zero', path: '/day', title: i.lifeStreak ? `Keep the ${i.lifeStreak}-day run alive` : 'Nothing tended yet today', body: 'Any part of life counts: a page, a prayer, a walk, a move. No zero days.' });

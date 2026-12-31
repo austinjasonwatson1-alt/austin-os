@@ -44,6 +44,8 @@ export interface LifeInput {
   hearth: Record<string, Record<string, number>>;
   /** Dog walks per day (the Kennel), counted with the body. */
   walks?: Record<string, number>;
+  /** Parts of life that are finished, with the day they ended (the job search, once hired). Gone from the wheel from the next week. */
+  ended?: Partial<Record<LifeArea, string>>;
 }
 
 export function minutesOn(x: LifeInput, area: LifeArea, day: string): number {
@@ -67,7 +69,7 @@ export const amount = (a: LifeArea, n: number) => (unitOf(a) === 'days' ? `${n} 
 /** The wheel for one week: each area's minutes against its target (0–1, capped). */
 export function balanceWeek(x: LifeInput, monday: string, t: Targets, upTo?: string): Spoke[] {
   const days = week(monday).filter((d) => !upTo || d <= upTo);
-  return LIFE_AREAS.map(({ id }) => {
+  return LIFE_AREAS.filter(({ id }) => !(x.ended?.[id] && x.ended[id]! < monday)).map(({ id }) => {
     const mins = unitOf(id) === 'days' ? days.filter((d) => minutesOn(x, id, d) > 0).length : days.reduce((n, d) => n + minutesOn(x, id, d), 0);
     return { area: id, mins, target: t[id], score: t[id] > 0 ? Math.min(1, mins / t[id]) : 0 };
   });
