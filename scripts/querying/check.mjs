@@ -1,10 +1,11 @@
 /** npm run query:check -- <saved desk page.html>   Compares agents.json with the desk and writes the two reports. */
 import { randomInt } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { batchSizes, differences, gapTotals, readDesk, requirementsReport, sample, sharedAgencies, spotCheck } from './desk.mjs';
 
 const page = process.argv[2];
 if (!page) { console.error('Give the path of the saved desk page.'); process.exit(1); }
+if (!existsSync('querying')) { console.error('querying/ leads nowhere: clone the private austin-querying repo beside this one first.'); process.exit(1); }
 const desk = readDesk(readFileSync(page, 'utf8'));
 const file = JSON.parse(readFileSync('querying/agents.json', 'utf8'));
 

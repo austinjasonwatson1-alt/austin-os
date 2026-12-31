@@ -3,6 +3,6 @@ dist
 *.local
 .DS_Store
 
-# Query data is private and this repo is public: agents, log, letters, packets.
-querying/*
-!querying/README.md
+# Query data is private and this repo is public. `querying` is a link to the private
+# austin-querying repo beside this one; if it ever becomes a real folder, ignore it.
+querying/
