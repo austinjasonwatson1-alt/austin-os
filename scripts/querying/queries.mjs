@@ -6,11 +6,13 @@
  * npm run query -- reply <agent> partial|full|offer|pass|closed|withdrawn|nudge [--date …] [--note "…"]
  * npm run query -- fix <agent> column=value …     correct the newest entry
  * npm run query -- due                            what needs doing today
+ * npm run query -- review                         the results so far, counted
  */
 import { parseArgs } from 'node:util';
 import { localToday, open, saveBook, saveLog, stop } from './files.mjs';
 import { due, fix, nextBatch, replan, reply, sent } from './log.mjs';
 import { findAgent } from './packet.mjs';
+import { review, reviewText } from './review.mjs';
 
 const today = localToday();
 const { values: o, positionals: [cmd, ...rest] } = parseArgs({
@@ -76,6 +78,7 @@ try {
   const ctx = open();
   if (cmd === 'batch') batch(ctx);
   else if (cmd === 'due') dueToday(ctx);
+  else if (cmd === 'review') console.log(reviewText(review(ctx.log, ctx.agents, today)));
   else if (['sent', 'reply', 'fix'].includes(cmd) && rest[0]) {
     const agent = findAgent(ctx.agents, rest[0]);
     if (cmd === 'sent') {
@@ -85,5 +88,5 @@ try {
       record(ctx, sent(ctx.log, agent, ctx.agents, { ...o, letter: o.letter ?? v('letter'), pages: o.pages === 'none' ? '' : o.pages }, today));
     } else if (cmd === 'reply') record(ctx, reply(ctx.log, agent, (rest[1] ?? '').toLowerCase(), o, today));
     else record(ctx, fix(ctx.log, agent, Object.fromEntries(rest.slice(1).map((x) => [x.slice(0, x.indexOf('=')), x.slice(x.indexOf('=') + 1)])), today));
-  } else stop('Use: batch, sent, reply, fix or due.');
+  } else stop('Use: batch, sent, reply, fix, due or review.');
 } catch (e) { stop(e.message); }

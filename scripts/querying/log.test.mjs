@@ -83,6 +83,23 @@ describe('reply', () => {
   });
 });
 
+describe('a correction', () => {
+  const rows = reply(send([], 'a', '2027-01-01'), by('a'), 'partial', { date: '2027-01-10', note: 'first 50' }, T).rows;
+  const full = reply(rows, by('a'), 'full', { date: '2027-01-20' }, T).rows;
+  const fixed = (r, c) => { const x = fix(r, by('a'), c, T).row; return [x.status, x.date_replied, x.note]; };
+  it('takes a wrong step out of the history, so it isn’t counted', () => {
+    expect(fixed(full, { status: 'pass' })).toEqual(['pass', '2027-01-20', '[2027-01-10 partial] first 50 [2027-01-20 pass]']);
+    expect(fixed(full, { status: 'partial' })).toEqual(['partial', '2027-01-10', '[2027-01-10 partial] first 50']);
+    expect(fixed(full, { status: 'sent' })).toEqual(['sent', '', 'first 50']);
+    expect(fixed(full, { status: 'closed' })).toEqual(['closed', '2027-01-10', '[2027-01-10 partial] first 50 [2027-01-20 closed]']);
+  });
+  it('moves the reply date in both places, and keeps the tags when the note changes', () => {
+    expect(fixed(full, { date_replied: '2027-01-22' })).toEqual(['full', '2027-01-22', '[2027-01-10 partial] first 50 [2027-01-22 full]']);
+    expect(fixed(full, { note: 'by email' })).toEqual(['full', '2027-01-20', '[2027-01-10 partial] [2027-01-20 full] by email']);
+    expect(() => fixed(send([], 'a', '2027-01-01'), { date_replied: '2027-01-22' })).toThrow(/No reply is recorded/);
+  });
+});
+
 describe('due', () => {
   const on = (rows, d) => { const x = due(rows, AGENTS, d); return [x.close.length, x.nudge.length, x.quiet.length]; };
   it('closes by silence only after the last day, and only where the agent says so', () => {

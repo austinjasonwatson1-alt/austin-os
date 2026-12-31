@@ -42,7 +42,7 @@ export const writeLog = (rows) => [COLUMNS.join(','), ...rows.map((r) => COLUMNS
 
 /* ── history: dated tags in the note, so a later pass never hides an earlier request ── */
 const tag = (date, what) => `[${date} ${what}]`;
-export const history = (row) => [...row.note.matchAll(/\[(\d{4}-\d{2}-\d{2}) ([a-z]+)\]/g)].map(([, date, what]) => ({ date, what }));
+export const history = (row) => [...row.note.matchAll(TAG)].map(([, date, what]) => ({ date, what }));
 const addNote = (row, ...bits) => [row.note, ...bits].filter(Boolean).join(' ');
 
 /* ── what the agent said about waiting ─────────────────── */
@@ -105,14 +105,37 @@ export function reply(rows, agent, what, o, today) {
 }
 const inPlay = (rows, but) => { const l = rows.filter((r) => active(r) && r.agent_id !== but); return l.length ? [`Still in play elsewhere: ${l.map((r) => `${r.agent_id} (${r.status})`).join(', ')}.`] : []; };
 
-/** Correct a mistake in an agent's newest row. A new send date moves the reply-by date with it. */
+const TAG = /\[(\d{4}-\d{2}-\d{2}) ([a-z]+)\]/g;
+const tidy = (s) => s.replace(/ {2,}/g, ' ').trim();
+
+/** The note and reply date after a correction. The tags are what the results are counted from, so a wrong one goes. */
+function retag(row, changes, today) {
+  let note = row.note;
+  // New words replace the old words, never the tags.
+  if ('note' in changes) note = tidy([...(note.match(TAG) ?? []), changes.note].join(' '));
+  if (!changes.status && !changes.date_replied) return { note };
+  const steps = () => [...note.matchAll(TAG)].filter((m) => m[2] !== 'nudge');
+  const swap = (m, to) => { note = tidy(note.slice(0, m.index) + to + note.slice(m.index + m[0].length)); };
+  const last = steps().at(-1);
+  if (changes.status === 'sent') while (steps().length) swap(steps().at(-1), '');
+  else {
+    const what = changes.status ?? row.status;
+    const date = changes.date_replied || last?.[1] || today;
+    if (what === 'sent') throw new Error('No reply is recorded, so there’s no reply date to correct.');
+    if (last && steps().at(-2)?.[2] === what && !changes.date_replied) swap(last, '');
+    else if (last) swap(last, tag(date, what));
+    else note = tidy(`${note} ${tag(date, what)}`);
+  }
+  return { note, date_replied: steps().findLast((m) => m[2] !== 'closed')?.[1] ?? '' };
+}
+
+/** Correct a mistake in an agent's newest row. A new send date moves the reply-by date with it, and a new status fixes its tag. */
 export function fix(rows, agent, changes, today) {
   const row = latest(rows, agent.id);
   if (!row) throw new Error(`${agent.name} has no query in the log.`);
   for (const k of Object.keys(changes)) if (!COLUMNS.includes(k) || ['agent_id', 'agency'].includes(k)) throw new Error(`“${k}” can’t be corrected here.`);
-  const next = { ...row, ...changes };
+  const next = { ...row, ...changes, ...retag(row, changes, today) };
   if (changes.date_sent && !changes.reply_by) next.reply_by = row.reply_by && isDate(changes.date_sent) ? addDays(changes.date_sent, daysBetween(row.date_sent, row.reply_by)) : '';
-  if (changes.status === 'sent' && !changes.date_replied) next.date_replied = '';
   if (next.date_sent > today || next.date_replied > today || (next.date_replied && next.date_replied < next.date_sent)) throw new Error('Those dates don’t work: a reply can’t come before the query, and nothing can be in the future.');
   const out = rows.map((r) => (r === row ? next : r));
   readLog(writeLog(out), [agent, ...rows.map((r) => ({ id: r.agent_id }))]);
